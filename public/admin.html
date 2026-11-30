@@ -3,37 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1026">
+<meta name="theme-color" content="#070a1f">
 <meta name="robots" content="noindex">
 <title>Kai Po Che — director</title>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; min-height: 100%; background: #0b1026; color: #f3f4ff;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  #lock { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; padding: 24px; text-align: center; }
-  #lock h1 { margin: 0; font-size: 34px; }
-  #lock input, #lock button { width: min(340px, 90vw); font: inherit; font-size: 18px; padding: 14px; border-radius: 14px; border: 0; }
-  #lock button { background: #ffcf33; color: #0b1026; font-weight: 800; }
-  #lockMsg { min-height: 22px; color: #ff8a8a; font-weight: 700; }
-  #app { display: none; padding: 12px; }
-  #app.on { display: block; }
-  pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; opacity: .85; }
-</style>
+<link rel="stylesheet" href="/css/admin.css">
 </head>
 <body>
-  <!-- Nothing below the lock screen is shown until the server accepts the key. -->
+  <!-- Nothing below the lock screen is shown until the relay accepts the key (from the server's ADMIN_KEY env). -->
   <section id="lock">
-    <h1>🎬 Kai Po Che director</h1>
-    <div>Enter the admin key to unlock the console.</div>
-    <input id="key" type="password" placeholder="Admin key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="logo">🎬</div>
+    <h1>Kai Po Che director</h1>
+    <p>Enter the admin key to unlock the console.</p>
+    <input id="key" type="password" placeholder="Admin key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="unlock">Unlock</button>
-    <div id="lockMsg"></div>
+    <div id="lockMsg" role="alert"></div>
   </section>
-  <section id="app">
-    <h2>Connected</h2>
-    <pre id="state">waiting for the big screen…</pre>
-  </section>
+
+  <main id="app" hidden>
+    <header id="strip">
+      <div class="row1">
+        <span id="dot" class="off" title="connection"></span>
+        <b id="sPhase">CONNECTING…</b>
+        <span id="sLeft"></span>
+        <span class="sp"></span>
+        <button id="lockBtn" title="Lock the console">🔒</button>
+      </div>
+      <div class="row2">
+        <div class="stat" id="stN"><b id="sN">–</b><i>players</i></div>
+        <div class="stat" id="stFps"><b id="sFps">–</b><i>host fps</i></div>
+        <div class="stat"><b id="sMps">–</b><i>msg/s</i></div>
+        <div class="stat"><b id="sMode">–</b><i>mode</i></div>
+        <div class="stat"><b id="sShot">–</b><i>camera</i></div>
+      </div>
+      <div id="offline" hidden>📺 Big screen offline — open the game page on the projector laptop</div>
+      <div id="now" hidden>
+        <div class="chip raja" id="chipRaja" hidden><span id="chipRajaTxt"></span><button id="chipRajaBtn">Remove Raja</button></div>
+        <div class="chip idle" id="chipFocus"><span id="chipFocusTxt">🎥 Camera</span><button id="chipFocusBtn" disabled>Release → wide</button></div>
+        <div class="chip" id="chipPip" hidden><span id="chipPipTxt"></span><button id="chipPipBtn">Unpin</button></div>
+      </div>
+      <nav id="tabs">
+        <button data-tab="show" class="on">🎬 Show</button>
+        <button data-tab="players">🪁 Players <span id="tabN"></span></button>
+      </nav>
+    </header>
+
+    <!-- ───────────── Show tab ───────────── -->
+    <section id="tab-show" class="tab on">
+      <div class="card">
+        <h2>Round <small id="roundInfo"></small></h2>
+        <div class="grid2">
+          <button class="btn hot" id="bStart" data-cmd="round" data-args='{"a":"start"}' data-label="Start round">▶ Start round</button>
+          <button class="btn" id="bPause" data-toggle="pause">⏸ Pause</button>
+          <button class="btn danger" id="bEnd" data-cmd="round" data-args='{"a":"end"}' data-label="End round">■ End round</button>
+          <button class="btn" id="bLobby" data-cmd="round" data-args='{"a":"lobby"}' data-label="Back to lobby">↩ Back to lobby</button>
+        </div>
+        <div class="gap"></div>
+        <h2>Skip to act</h2>
+        <div class="grid2" id="acts">
+          <button class="btn" data-act="SAVAR" data-cmd="act" data-args='{"name":"SAVAR"}' data-label="Skip to SAVAR"><span class="col">SAVAR<small>morning · no cuts</small></span></button>
+          <button class="btn" data-act="PENCH" data-cmd="act" data-args='{"name":"PENCH"}' data-label="Skip to PENCH KHULLA"><span class="col">PENCH KHULLA<small>strings open</small></span></button>
+          <button class="btn" data-act="AANDHI" data-cmd="act" data-args='{"name":"AANDHI"}' data-label="Skip to AANDHI"><span class="col">AANDHI<small>storm · sky events</small></span></button>
+          <button class="btn" data-act="RAAT" data-cmd="act" data-args='{"name":"RAAT"}' data-label="Skip to RAAT"><span class="col">RAAT<small>night · ×2 · ring</small></span></button>
+        </div>
+      </div>
+
+      <div class="card" id="speedCard">
+        <h2>Speed <small>changes the game live</small></h2>
+        <div class="slab"><span>🪁 Kite speed</span><b id="paceTxt">75%</b></div>
+        <input class="wide" id="pace" type="range" min="30" max="150" step="1" value="75" aria-label="Kite speed">
+        <div class="grid3" id="pacePresets">
+          <button class="btn" data-pace="0.5"><span class="col">🐢 Slow<small>50%</small></span></button>
+          <button class="btn" data-pace="0.75"><span class="col">Normal<small>75%</small></span></button>
+          <button class="btn" data-pace="1"><span class="col">🐇 Fast<small>100%</small></span></button>
+        </div>
+        <div class="gap"></div>
+        <div class="slab"><span>🤖 Bot speed <small>vs humans</small></span><b id="botpaceTxt">65%</b></div>
+        <input class="wide" id="botpace" type="range" min="30" max="120" step="1" value="65" aria-label="Bot speed">
+      </div>
+
+      <div class="card">
+        <h2>Show</h2>
+        <div class="seg" id="modeSeg">
+          <button class="btn" data-mode="2d" data-cmd="mode" data-args='{"mode":"2d"}' data-label="Mode → 2D">2D</button>
+          <button class="btn" data-mode="3d" data-cmd="mode" data-args='{"mode":"3d"}' data-label="Mode → 3D">3D</button>
+        </div>
+        <div class="gap"></div>
+        <div class="grid2">
+          <button class="btn" id="bAuto" data-toggle="auto"><span class="col">🎥 Auto-director<small id="autoTxt">off</small></span></button>
+          <button class="btn" data-cmd="wide" data-label="Wide shot">🌇 Wide shot</button>
+          <button class="btn" id="bQr" data-toggle="qr"><span class="col">▦ Big QR<small id="qrTxt">off</small></span></button>
+          <button class="btn" id="bBots" data-toggle="bots"><span class="col">🤖 Bots<small id="botsTxt">off</small></span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Chaos <small>2 s warning, then it hits</small></h2>
+        <div class="grid2" id="chaos">
+          <button class="btn" data-ev="kabutar" data-cmd="event" data-args='{"name":"kabutar"}' data-label="Kabutar flock">🕊 Kabutar flock</button>
+          <button class="btn" data-ev="downdraft" data-cmd="event" data-args='{"name":"downdraft"}' data-label="Downdraft">⬇ Downdraft</button>
+          <button class="btn" data-ev="golden" data-cmd="event" data-args='{"name":"golden"}' data-label="Golden kite">✨ Golden kite</button>
+          <button class="btn" data-ev="gust" data-cmd="event" data-args='{"name":"gust"}' data-label="Gust wall">💨 Gust wall</button>
+          <button class="btn" id="bRavan" data-cmd="ravan" data-label="Spawn Ravan">👹 Spawn Ravan</button>
+          <button class="btn" data-cmd="fireworks" data-label="Fireworks">🎆 Fireworks</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Sound</h2>
+        <div class="volrow">
+          <span>🔊</span>
+          <input id="vol" type="range" min="0" max="100" step="1" value="85" aria-label="Master volume">
+          <b id="volTxt">85%</b>
+        </div>
+        <div class="grid2">
+          <button class="btn" id="bMusic" data-toggle="music"><span class="col">🥁 Music<small id="musicTxt">off</small></span></button>
+          <button class="btn" id="bSfx" data-toggle="sfx"><span class="col">💥 SFX<small id="sfxTxt">off</small></span></button>
+          <button class="btn" data-cmd="cheer" data-label="Crowd cheer">🙌 Crowd cheer</button>
+          <button class="btn" data-cmd="fill" data-label="Dhol fill">🪘 Dhol fill</button>
+        </div>
+        <div class="hint" id="audioHint" hidden>Sound is still locked on the big screen — click the big screen once to enable it.</div>
+      </div>
+    </section>
+
+    <!-- ───────────── Players tab ───────────── -->
+    <section id="tab-players" class="tab">
+      <div id="searchWrap">
+        <input id="search" type="search" placeholder="Search players…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div id="list"></div>
+      <div id="empty" hidden>No kites yet — get the room to scan the QR code.</div>
+    </section>
+  </main>
+
+  <!-- player bottom sheet -->
+  <div id="sheetWrap" hidden>
+    <div id="backdrop"></div>
+    <div id="sheet" role="dialog" aria-modal="true">
+      <div class="grab"></div>
+      <div id="shHead">
+        <span class="sw" id="shSw"></span>
+        <div id="shName"></div>
+        <button id="shClose" aria-label="Close">✕</button>
+      </div>
+      <p id="shMeta"></p>
+      <div id="shTags"></div>
+      <div class="grid2">
+        <button class="btn live" id="shFocus">🎥 Focus</button>
+        <button class="btn" id="shPip">📌 Pin to PiP</button>
+        <button class="btn on" id="shCrown">👑 Crown as Raja</button>
+        <button class="btn" id="shShield">🛡 Grant shield</button>
+      </div>
+      <div class="gap"></div>
+      <button class="btn danger" id="shKick" style="width:100%">🚫 Kick</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
   <script type="module" src="/js/admin.js"></script>
 </body>
 </html>
