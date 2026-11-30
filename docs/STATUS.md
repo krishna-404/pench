@@ -31,17 +31,27 @@ The brief is in [BRIEF.md](BRIEF.md). This file tracks what exists, what's next 
 - **Deploy.** `Dockerfile`, `README.md` with Dokploy steps.
 - **Renamed** from "PENCH!" to **Kai Po Che** (owner request). "Pench" remains the word for a string fight.
 
-## In progress
+- **M7 — Admin console.** `admin.html`, `css/admin.css`, `js/admin.js`: lock screen, live strip, round / speed /
+  show / chaos / sound controls, searchable player list with a per-player sheet.
+- **M8 — 3D renderer.** `render/render3d.js` + `r3d-*.js`: curved flight sheet, low-poly pol skyline, instanced
+  kites and string ribbons, act lighting, night bloom, lanterns, fireworks, director cameras, PiP, sky events.
+  `V` switches live; auto mode starts in 3D and falls back to 2D by itself when the frame rate cannot hold.
 
-- **M7 — Admin console UI** (`admin.html`, `js/admin.js`): full controls incl. kite-speed and bot-speed sliders.
-- **M8 — 3D renderer** (`render/render3d.js`): until it lands, `V` / `?mode=3d` quietly stay in 2D.
+All milestones in the brief are implemented. What remains is hands-on verification (see below).
 
-## Measurements (headless Chromium, software rendering — not a real GPU)
+## Measurements (headless Chromium with software rendering — not a real GPU)
 
-- 60 simulated phones at 1080p: sim 0.7–1.5 ms per frame, 2D draw calls 4.7–8.2 ms of JS per frame.
-  Real frame rate depends on the GPU and has **not** been measured on hardware.
-- Relay with 60 phones: about 3 % of one core, ~2–3 k messages/s.
+With 60 simulated phones at 1080p:
+
+| | Sim per frame | Renderer JS per frame | GPU work |
+|---|---|---|---|
+| 2D | 0.5–0.7 ms | 4.2–5.0 ms | canvas raster, not measurable here |
+| 3D | (same sim) | 1.7–2.2 ms | 17 draw calls by day, 31–32 with bloom at night, ~18 k triangles |
+
+- Relay with 60 phones: 2–3 % of one core, about 1.8–2 k messages/s.
 - Sound over a full round: audible in every act, output peak 0.66 (limiter ceiling 0.96).
+- **Real frame rate has not been measured on hardware.** The 55+/60 fps targets in the brief are unverified; the
+  numbers above only show the JavaScript cost leaves headroom.
 
 ## Known issues / not verified
 
@@ -50,7 +60,10 @@ The brief is in [BRIEF.md](BRIEF.md). This file tracks what exists, what's next 
 - **Nobody has listened to the mix.** Levels were balanced by meter. The "KAI PO CHE!" shout is a synthesised
   crowd roar; drop real recordings into `public/audio/` and list them in `voices.json` (see `CREDITS.md` there).
 - The Docker image was not built in the build sandbox (no Docker daemon); the first Dokploy build is the real check.
-- Host frame rate on a projector laptop is unmeasured (see above). `?q=1..3` pins the effect level if needed.
+- Host frame rate on a projector laptop is unmeasured (see above). `?q=1..3` pins the effect level and
+  `?mode=2d` forces 2D if needed.
+- 3D: the replay ghost and the Kaanch/Golden string glint were not checked visually.
+- Slow frames: the sim sub-steps so the round clock keeps real time, but below ~4 fps it will still lag.
 - Refreshing the big screen mid-round restarts in the lobby (scores are not persisted — by design, no database).
 
 ## Tuning values changed from the brief
