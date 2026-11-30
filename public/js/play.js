@@ -12,7 +12,7 @@ const S = {
   ws: null, connected: false, joined: false, kicked: false, backoff: 400,
   id: 0, name: '', pid: store.get('pench.pid') || '',
   x: 0, y: 0, tug: false, roar: false,
-  useTouch: false, gotOrientation: false,
+  useTouch: false, gotOrientation: false, tilt: 'unknown', // unknown | on | off | denied | blocked | none
   g0: null, b0: null, calib: [],
   lastFlick: 0, lastAig: null,
   offset: 0, rtt: Infinity, pings: 0,
@@ -26,29 +26,95 @@ if (!S.pid) {
 }
 
 $('name').value = store.get('pench.name') || '';
+// In-app browsers (WhatsApp, Instagram, Facebook…) often hide the motion sensors.
+if (/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|MicroMessenger|Snapchat|; wv\)/i.test(navigator.userAgent)) {
+  $('inapp').style.display = 'block';
+}
 
 // ───────────────────────── join ─────────────────────────
 
+// Motion permission is a two-step flow:
+//   1. app level  — our own explainer sheet (Allow tilt / Use touch instead)
+//   2. browser/OS — only after "Allow tilt"; on iOS this is Safari's prompt,
+//      which must be triggered from a tap. Android has no prompt.
+// Skipped or refused at either step → touch joystick, plus an "Enable tilt"
+// button that restarts the flow.
+const SENSOR_EVENTS = [window.DeviceOrientationEvent, window.DeviceMotionEvent];
+const needsBrowserAsk = SENSOR_EVENTS.some((E) => E && typeof E.requestPermission === 'function');
+
 $('fly').addEventListener('click', () => {
-  // Everything that needs a user gesture on iOS must start inside this tap.
-  const asks = [];
-  for (const E of [window.DeviceOrientationEvent, window.DeviceMotionEvent]) {
-    if (E && typeof E.requestPermission === 'function') asks.push(E.requestPermission().catch(() => 'denied'));
-  }
-  Promise.all(asks).then((res) => {
-    if (res.some((r) => r !== 'granted')) setTouch(true);
-  });
   requestWakeLock();
   S.name = $('name').value.trim().slice(0, 14);
   store.set('pench.name', S.name);
   S.joined = true;
   S.kicked = false;
   show('game');
-  listenSensors();
   connect();
-  // No tilt events within 2 s (desktop, http, denied)? Fall back to the joystick.
-  setTimeout(() => { if (!S.gotOrientation) setTouch(true); }, 2000);
+  const pref = store.get('pench.tilt');
+  if (pref === 'yes') askBrowser();          // already agreed in-app: still inside this tap
+  else if (pref === 'no') useTouchOnly();
+  else openPermSheet();
 });
+
+function openPermSheet(help = '') {
+  $('permHelp').textContent = help;
+  $('permHelp').style.display = help ? 'block' : 'none';
+  $('perm').classList.add('on');
+}
+
+$('permAllow').addEventListener('click', () => {
+  store.set('pench.tilt', 'yes');
+  $('perm').classList.remove('on');
+  askBrowser();                              // this tap is the user gesture iOS needs
+});
+$('permSkip').addEventListener('click', () => {
+  store.set('pench.tilt', 'no');
+  $('perm').classList.remove('on');
+  useTouchOnly();
+});
+
+function askBrowser() {
+  if (!needsBrowserAsk) {
+    startTilt();
+    return;
+  }
+  const asked = performance.now();
+  const asks = SENSOR_EVENTS
+    .filter((E) => E && typeof E.requestPermission === 'function')
+    .map((E) => E.requestPermission().catch(() => 'denied'));
+  Promise.all(asks).then((res) => {
+    if (res.every((r) => r === 'granted')) {
+      startTilt();
+      return;
+    }
+    // An instant refusal means Safari remembered an earlier "Don't Allow" and
+    // never showed its prompt: only a reload lets it ask again.
+    S.tilt = performance.now() - asked < 350 ? 'blocked' : 'denied';
+    useTouchOnly();
+    status(S.tilt === 'blocked'
+      ? 'Tilt is blocked by the browser. Reload this page, then tap Allow.'
+      : 'No tilt — using touch. Tap "Enable tilt" to try again.');
+  });
+}
+
+function startTilt() {
+  S.tilt = 'on';
+  S.gotOrientation = false;
+  listenSensors();
+  setTouch(false);
+  // No tilt events within 2 s (desktop, http, no sensor)? Fall back to the joystick.
+  setTimeout(() => {
+    if (S.gotOrientation) return;
+    S.tilt = 'none';
+    useTouchOnly();
+  }, 2000);
+}
+
+function useTouchOnly() {
+  if (S.tilt === 'on') S.tilt = 'off';
+  setTouch(true);
+}
+
 $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('fly').click(); });
 
 function show(id) {
@@ -186,7 +252,10 @@ function flash(color) {
 
 // ───────────────────────── sensors ─────────────────────────
 
+let sensorsOn = false;
 function listenSensors() {
+  if (sensorsOn) return;
+  sensorsOn = true;
   window.addEventListener('deviceorientation', (e) => {
     if (e.gamma == null || e.beta == null) return;
     S.gotOrientation = true;
@@ -230,7 +299,17 @@ function tug() {
 $('tug').addEventListener('pointerdown', (e) => { e.preventDefault(); tug(); });
 $('garjana').addEventListener('pointerdown', (e) => { e.preventDefault(); S.roar = true; buzz(120); });
 $('recenter').addEventListener('click', () => { S.g0 = null; S.b0 = null; S.calib = []; status('Re-centred'); });
-$('useTouch').addEventListener('click', () => setTouch(!S.useTouch));
+$('useTouch').addEventListener('click', () => {
+  if (!S.useTouch) {
+    useTouchOnly();                          // tilt → touch
+  } else if (S.tilt === 'blocked') {
+    openPermSheet('Your browser is blocking motion access. Reload this page and tap Allow when it asks.');
+  } else if (S.tilt === 'none') {
+    status('This device has no tilt sensor here (it needs HTTPS and a phone).');
+  } else {
+    openPermSheet();                         // touch → tilt: app level first, then the browser
+  }
+});
 $('mute').addEventListener('click', () => {
   S.muted = !S.muted;
   store.set('pench.mute', S.muted ? '1' : '0');
@@ -241,7 +320,7 @@ $('mute').textContent = S.muted ? '🔇' : '🔊';
 function setTouch(onOff) {
   S.useTouch = onOff;
   $('stick').classList.toggle('on', onOff);
-  $('useTouch').textContent = onOff ? 'Use tilt' : 'Use touch';
+  $('useTouch').textContent = onOff ? 'Enable tilt' : 'Use touch';
   if (!onOff) { S.x = 0; S.y = 0; }
 }
 

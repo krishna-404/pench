@@ -60,6 +60,19 @@
   .small { flex: 1; font: inherit; font-size: 14px; padding: 12px 6px; border-radius: 14px; border: 0;
     background: rgba(0,0,0,.25); color: #fff; }
   #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: #fff; transition: opacity .35s; }
+  #perm { position: fixed; inset: 0; z-index: 15; display: none; align-items: flex-end; justify-content: center;
+    background: rgba(5,7,32,.72); padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); }
+  #perm.on { display: flex; }
+  #permCard { width: min(420px, 100%); background: #fff; color: var(--ink); border-radius: 24px; padding: 22px 20px;
+    text-align: center; }
+  #permCard h2 { margin: 0 0 8px; font-size: 24px; }
+  #permCard p { margin: 0 0 16px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  #permCard button { width: 100%; font: inherit; font-size: 20px; padding: 16px; border: 0; border-radius: 16px; }
+  #permAllow { background: #ffcf33; color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+  #permSkip { background: transparent; color: #4a4f6a; font-size: 16px !important; margin-top: 6px; }
+  #permHelp { display: none; font-size: 14px; color: #b3261e; margin-top: 10px; font-weight: 700; }
+  #inapp { display: none; font-size: 14px; background: rgba(0,0,0,.35); border-radius: 12px; padding: 10px 12px;
+    max-width: min(320px, 84vw); text-align: center; }
   #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
     background: var(--ink); font-size: 24px; text-align: center; z-index: 20; }
   @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
@@ -71,6 +84,7 @@
     <input id="name" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="go">
     <button id="fly">Fly!</button>
     <div id="joinMsg"></div>
+    <div id="inapp">Tilt may not work inside this app's browser. For the best flight, open this link in Safari or Chrome.</div>
   </section>
 
   <section id="game" class="screen">
@@ -96,6 +110,17 @@
       </div>
     </div>
   </section>
+
+  <!-- Step 1 of 2: our own explainer. The browser/OS prompt only fires after "Allow tilt". -->
+  <div id="perm">
+    <div id="permCard">
+      <h2>Steer by tilting? 🪁</h2>
+      <p>PENCH! uses your phone's motion sensors so you can tilt to steer and flick to tug. Nothing is recorded.</p>
+      <button id="permAllow">Allow tilt</button>
+      <button id="permSkip">Use touch instead</button>
+      <div id="permHelp"></div>
+    </div>
+  </div>
 
   <div id="flash"></div>
   <div id="rotate">Rotate back to portrait 🪁</div>

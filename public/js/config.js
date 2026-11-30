@@ -46,6 +46,7 @@ export const CFG = {
   // ── sky layout ─────────────────────────────────────────────────────────
   ROOF_Y: 0.865,               // average rooftop line (anchors stand on it)
   ROOF_VARIATION: 0.045,       // building height jitter
+  FIGURE_H: 0.026,             // rooftop figure height; the string starts at its hands
   ANCHOR_MARGIN: 0.045,        // fraction of width kept free at each side
   ANCHOR_LERP: 2.2,            // how fast rooftops re-spread (1/s)
   WALL_PAD: 0.025,             // kites bounce softly inside this margin
