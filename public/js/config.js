@@ -233,6 +233,19 @@ export const CFG = {
     PHONE: 0.5,                // phone speaker volume (kept modest on purpose)
     SYNC_LEAD_MS: 300,         // synced room sounds are scheduled this far ahead
     SWING: 0.08,
+    // big-screen mix (host/audio.js)
+    TRIM: 0.7,                 // gain after the compressor, before the soft clipper
+    REVERB: 0.5,               // wet level of the shared hall
+    SCREECH: 0.75,             // level of the pench manja-rub screech
+    HOST_SYNC: true,           // delay host beeps/heartbeat/horn by SYNC_LEAD_MS to match the phones
+    SNAP_GAP: 0.045,           // min seconds between cut snaps
+    MAX_SNAPS: 4,              // snaps sounding at once
+    SHOUT_GAP: 0.9,            // min seconds between ordinary "KAI PO CHE!" shouts
+    MAX_SHOUTS: 2,
+    TUG_GAP: 0.07,             // min seconds between tug ticks (60 kites tug a lot)
+    LOBBY_BPM: 84,
+    PODIUM_BPM: 140,
+    VOICE_MANIFEST: '/audio/voices.json', // lists recorded shouts; empty = synthesised crowd
     // Optional recorded shouts dropped into /audio (see public/audio/CREDITS.md).
     VOICE_FILES: {
       kaipoche: ['kaipoche1', 'kaipoche2', 'kaipoche3', 'kaipoche4'],
