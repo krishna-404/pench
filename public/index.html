@@ -4,10 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PENCH! — the sky</title>
+<link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/noto-sans-gujarati-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/host.css">
 </head>
 <body>
   <canvas id="c2d"></canvas>
+
+  <div id="hud">
+    <!-- top centre: act, timer, wind, kill feed -->
+    <div id="topc">
+      <div id="actrow">
+        <div id="wind" title="wind"><svg viewBox="-12 -12 24 24"><path d="M-9 0H6M1-5l6 5-6 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div id="actname">LOBBY</div>
+        <div id="timer"></div>
+      </div>
+      <div id="actsub"></div>
+      <ul id="feed"></ul>
+    </div>
+
+    <!-- top right: leaderboard -->
+    <div id="board">
+      <div class="btitle">TOP KITES</div>
+      <ol id="rows"></ol>
+      <div id="insky">0 in the sky</div>
+    </div>
+
+    <!-- QR / join panel -->
+    <div id="qr" class="big">
+      <div class="qtitle">SCAN TO FLY</div>
+      <img id="qrimg" alt="QR code to join">
+      <div id="qurl"></div>
+      <div class="qhint">Scan with your phone's camera</div>
+      <div id="qwarn" hidden></div>
+    </div>
+
+    <div id="rajabar" hidden></div>
+    <div id="banner" hidden></div>
+    <div id="spot" hidden></div>
+    <div id="count" hidden></div>
+    <div id="pops"></div>
+
+    <div id="card" hidden>
+      <div class="wipe"></div>
+      <div class="cardtext">
+        <div class="gu"></div>
+        <div class="en"></div>
+        <div class="sub"></div>
+      </div>
+    </div>
+
+    <div id="podium" hidden></div>
+    <div id="hint">SPACE start · B bots · Q QR · V 2D/3D · A auto-cam · F fullscreen · D debug</div>
+    <div id="start" hidden><div><b>PENCH!</b><span>Click to start the sky</span></div></div>
+    <div id="offline" hidden>Reconnecting to the relay…</div>
+  </div>
+
   <pre id="debug" hidden></pre>
   <script type="module" src="/js/host/main.js"></script>
 </body>

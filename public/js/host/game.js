@@ -3,12 +3,15 @@
 // events but never change anything.
 //
 // Bus events (payloads are live objects — read, don't write):
-//   join k · leave k · rejoin k · spawn k · tug k · resize
-//   (later milestones add: penchStart, penchEnd, cut, act, phase, raja*, …)
+//   join k · leave k · rejoin k · remove k · spawn k · respawn k · tug k · resize · gust wind
+//   penchStart c · penchEnd c        c = { a, b, m (-1..1, + = a winning), x, y, crossing }
+//   cut { winner, loser, x, y, why, bonus, points, gradeUp, out, wait }
+//   lapet { k, why, x, y, out, wait }           (cut with no winner)
 import { CFG } from '../config.js';
 import { Emitter, kiteColor, clamp, damp, rand } from './util.js';
 import { buildSkyline } from './skyline.js';
 import { stepKite, updateString, stepFaller, STRING_PTS } from './physics.js';
+import { stepPench, cutKite } from './pench.js';
 
 export class Game {
   constructor() {
@@ -35,6 +38,18 @@ export class Game {
     this.zone = { on: false, k: 0, x0: 0, x1: this.W, y0: 0 };
     this.fallers = [];              // cut kites fluttering down
     this.ghosts = new Map();        // stats of players who dropped mid-round
+    /** @type {Map<number, object>} active string fights */
+    this.contests = new Map();
+    this.frame = 0;
+    this.feed = [];                 // kill feed, newest first (max 5)
+    this.lastCut = null;
+    this.hitStop = 0;               // ms of near-freeze left
+    this.lastHitStop = -10;
+    this.slowT = 0;                 // real seconds of slow-mo left
+    this.slowScale = 1;
+    this.sudden = false;            // sudden death: cut kites stay out
+    this.left = 0;                  // seconds left in the round
+    this.raja = null;               // { k, m, attackers[], hitters:Set, immune, cd } while a Raja flies
 
     this.phase = 'lobby';           // lobby | countdown | play | podium
     this.act = -1;                  // index into CFG.acts, -1 outside a round
@@ -42,6 +57,44 @@ export class Game {
 
   get actCfg() {
     return this.act >= 0 ? CFG.acts[this.act] : null;
+  }
+
+  /** May strings cut right now? */
+  get cutting() {
+    if (this.phase === 'play') return this.actCfg ? this.actCfg.cutting : false;
+    return this.phase === 'lobby' && CFG.LOBBY_CUTS;
+  }
+
+  /** Do cuts count for score and progression right now? */
+  get scoring() {
+    return this.phase === 'play';
+  }
+
+  get respawnTime() {
+    const a = this.actCfg;
+    return this.phase === 'play' && a ? a.respawn : CFG.LOBBY_RESPAWN;
+  }
+
+  /** Book-keeping for a cut. Fills ev.points / ev.bonus / ev.gradeUp. */
+  scoreCut(ev) {
+    const { winner, loser } = ev;
+    if (!this.scoring) return;
+    loser.cutBy++;
+    if (winner) {
+      winner.cuts++;
+      ev.points = this.actCfg ? this.actCfg.cutMult : 1;
+      winner.score += ev.points;
+    }
+  }
+
+  /** Leaderboard order: score, then fewer times cut, then more cuts. */
+  ranked() {
+    return [...this.list].sort((a, b) => b.score - a.score || a.cutBy - b.cutBy || b.cuts - a.cuts || a.idx - b.idx);
+  }
+
+  /** Cut a kite with no winner (events, admin). */
+  cut(k, why = 'event') {
+    cutKite(this, k, null, { why });
   }
 
   // ───────────────────────── players ─────────────────────────
@@ -60,7 +113,7 @@ export class Game {
     }
     const idx = this.colorIdx++;
     k = {
-      id, name: name || `Patang ${id}`, bot: !!opts.bot, idx,
+      id, name: name || `Patang ${id}`, bot: !!opts.bot, boss: !!opts.boss, idx,
       color: kiteColor(idx, CFG.HUE_STEP),
       // rooftop anchor
       ax: 0, ay: CFG.ROOF_Y, axT: 0, slot: 0,
@@ -188,6 +241,16 @@ export class Game {
     this.real += dtReal;
     if (this.paused) return;
 
+    // hit-stop / slow-mo
+    if (this.hitStop > 0) {
+      this.hitStop -= dtReal * 1000;
+      this.timeScale = CFG.CUT_HITSTOP_SCALE;
+    } else if (this.slowT > 0) {
+      this.slowT -= dtReal;
+      this.timeScale = this.slowScale;
+    } else {
+      this.timeScale = 1;
+    }
     const dt = dtReal * this.timeScale;
     this.time += dt;
 
@@ -212,8 +275,16 @@ export class Game {
         k.flightT += dt;
         stepKite(this, k, dt);
         updateString(this, k, dt);
+      } else if (k.state === 'cut') {
+        k.respawnT -= dt;
+        if (k.respawnT <= 0) {
+          this.spawn(k);
+          this.bus.emit('respawn', k);
+        }
       }
     }
+
+    stepPench(this, dt);
 
     for (let i = this.fallers.length - 1; i >= 0; i--) {
       if (!stepFaller(this, this.fallers[i], dt)) this.fallers.splice(i, 1);

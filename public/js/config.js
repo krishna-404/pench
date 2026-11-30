@@ -88,6 +88,7 @@ export const CFG = {
   SHIELD_TIME: 2.5,
   CUT_HITSTOP_MS: 120,
   CUT_HITSTOP_SCALE: 0.06,     // sim speed during hit-stop
+  CUT_HITSTOP_GAP: 0.35,       // s between hit-stops, so a 50-kite sky keeps flowing
   CUT_PUNCH_ZOOM: 1.08,
   FALL_TIME: 4.5,              // s a cut kite flutters down
 
