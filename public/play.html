@@ -6,111 +6,132 @@
 <meta name="theme-color" content="#0b1026">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kai Po Che — fly</title>
-<style>
-  :root { --kite: #ff9a2e; --ink: #0b1026; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: #fff;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800;
-    touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none;
-  }
-  .screen {
-    position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
-    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-  }
-  .screen.on { display: flex; }
-  #join { justify-content: center; gap: 18px; background: linear-gradient(#3b5bd9, #e984a8 60%, #ffd27a); }
-  #join h1 { font-size: min(13vw, 56px); margin: 0; letter-spacing: 1px; text-shadow: 0 4px 0 rgba(0,0,0,.25); white-space: nowrap; }
-  #gu { font-size: min(9vw, 40px); text-shadow: 0 3px 0 rgba(0,0,0,.25); margin-bottom: -10px; }
-  #name {
-    width: min(320px, 84vw); font: inherit; font-size: 24px; padding: 14px 16px; border-radius: 16px;
-    border: 0; text-align: center; color: var(--ink); user-select: text; -webkit-user-select: text;
-  }
-  #fly {
-    width: min(320px, 84vw); font: inherit; font-size: 32px; padding: 18px; border-radius: 20px; border: 0;
-    background: #ffcf33; color: var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.25);
-  }
-  #joinMsg { min-height: 22px; font-size: 15px; opacity: .9; text-align: center; }
-  #game { background: var(--kite); justify-content: space-between; }
-  #top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; font-size: 16px; }
-  #net { width: 12px; height: 12px; border-radius: 50%; background: #3ddc84; display: inline-block; }
-  #net.off { background: #ff4d4d; animation: blink 1s infinite; }
-  @keyframes blink { 50% { opacity: .2; } }
-  #score { font-size: 84px; line-height: 1; text-shadow: 0 4px 0 rgba(0,0,0,.2); }
-  #mid { text-align: center; }
-  #status { font-size: 20px; min-height: 52px; text-align: center; padding: 0 8px; }
-  #stick {
-    width: min(70vw, 300px); aspect-ratio: 1; border-radius: 50%; background: rgba(0,0,0,.18);
-    border: 3px solid rgba(255,255,255,.5); position: relative; display: none;
-  }
-  #stick.on { display: block; }
-  #knob {
-    position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%;
-    border-radius: 50%; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25);
-  }
-  #tug {
-    width: 100%; font: inherit; font-size: 34px; padding: 22px; border: 0; border-radius: 24px;
-    background: #fff; color: var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.25);
-  }
-  #tug:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-  #garjana { display: none; width: 100%; font: inherit; font-size: 26px; padding: 16px; border: 0;
-    border-radius: 20px; background: #ffd700; color: var(--ink); margin-bottom: 10px; }
-  #garjana.on { display: block; }
-  .row { display: flex; gap: 10px; width: 100%; }
-  .small { flex: 1; font: inherit; font-size: 14px; padding: 12px 6px; border-radius: 14px; border: 0;
-    background: rgba(0,0,0,.25); color: #fff; }
-  #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: #fff; transition: opacity .35s; }
-  #perm { position: fixed; inset: 0; z-index: 15; display: none; align-items: flex-end; justify-content: center;
-    background: rgba(5,7,32,.72); padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); }
-  #perm.on { display: flex; }
-  #permCard { width: min(420px, 100%); background: #fff; color: var(--ink); border-radius: 24px; padding: 22px 20px;
-    text-align: center; }
-  #permCard h2 { margin: 0 0 8px; font-size: 24px; }
-  #permCard p { margin: 0 0 16px; font-size: 16px; font-weight: 600; line-height: 1.35; }
-  #permCard button { width: 100%; font: inherit; font-size: 20px; padding: 16px; border: 0; border-radius: 16px; }
-  #permAllow { background: #ffcf33; color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,.2); }
-  #permSkip { background: transparent; color: #4a4f6a; font-size: 16px !important; margin-top: 6px; }
-  #permHelp { display: none; font-size: 14px; color: #b3261e; margin-top: 10px; font-weight: 700; }
-  #inapp { display: none; font-size: 14px; background: rgba(0,0,0,.35); border-radius: 12px; padding: 10px 12px;
-    max-width: min(320px, 84vw); text-align: center; }
-  #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: var(--ink); font-size: 24px; text-align: center; z-index: 20; }
-  @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
-</style>
+<link rel="stylesheet" href="/css/play.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="cloudSym" viewBox="0 0 200 80">
+      <path d="M30 70a22 22 0 0 1 4-43 30 30 0 0 1 56-10 26 26 0 0 1 44 8 24 24 0 0 1 36 22 12 12 0 0 1-6 23Z"/>
+    </symbol>
+  </svg>
+
+  <!-- ─────────── join ─────────── -->
   <section id="join" class="screen on">
-    <div id="gu">કાઈ પો છે!</div>
-    <h1>KAI PO CHE 🪁</h1>
-    <input id="name" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="go">
-    <button id="fly">Fly!</button>
+    <svg class="cloud c1"><use href="#cloudSym"/></svg>
+    <svg class="cloud c2"><use href="#cloudSym"/></svg>
+    <svg class="cloud c3"><use href="#cloudSym"/></svg>
+    <div id="jkite"></div>
+    <div id="jtitle">
+      <div class="gu">કાઈ પો છે!</div>
+      <h1>KAI PO CHE</h1>
+      <p>50 phones. One sky. Cut or get cut.</p>
+    </div>
+    <input id="name" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="go" aria-label="Your name">
+    <button id="fly">Fly! 🪁</button>
     <div id="joinMsg"></div>
     <div id="inapp">Tilt may not work inside this app's browser. For the best flight, open this link in Safari or Chrome.</div>
   </section>
 
+  <!-- ─────────── cockpit ─────────── -->
   <section id="game" class="screen">
-    <div id="top">
-      <div><span id="net"></span> <span id="me"></span></div>
-      <div id="rank">#–/–</div>
-      <div id="left">–:––</div>
-    </div>
-    <div id="mid">
-      <div id="score">0</div>
-      <div id="grade">Cotton</div>
-      <div id="rajaPanel"></div>
-    </div>
-    <div id="status">Look up — find your kite!</div>
-    <div id="stick"><div id="knob"></div></div>
-    <div style="width:100%">
-      <button id="garjana">GARJANA 🦁</button>
-      <button id="tug">TUG!</button>
-      <div class="row" style="margin-top:10px">
-        <button class="small" id="recenter">Re-center</button>
-        <button class="small" id="useTouch">Use touch</button>
-        <button class="small" id="mute">🔊</button>
+    <div class="skyl on" id="skyA"></div>
+    <div class="skyl" id="skyB"></div>
+    <div id="goldsky"></div>
+    <div id="tint"></div>
+    <svg class="cloud c1"><use href="#cloudSym"/></svg>
+    <svg class="cloud c2"><use href="#cloudSym"/></svg>
+    <svg class="cloud c3"><use href="#cloudSym"/></svg>
+    <div id="lanterns"></div>
+    <div id="stormfx"></div>
+    <canvas id="fx"></canvas>
+
+    <header id="bar">
+      <div class="who"><i id="net"></i><span id="me"></span></div>
+      <div id="actname">LOBBY</div>
+      <div id="left"></div>
+      <button id="mute" aria-label="Mute">🔊</button>
+    </header>
+
+    <div id="hero">
+      <div>
+        <div id="score">0</div>
+        <div id="rank">#–/–</div>
+      </div>
+      <div id="gradebox">
+        <div id="gname">COTTON MANJA</div>
+        <div id="gbar"><i id="gfill"></i></div>
+        <div id="gnext">2 cuts to Bareilly</div>
       </div>
     </div>
+
+    <div id="stage">
+      <div id="rajaPanel" hidden>
+        <div id="compass"><svg viewBox="-12 -12 24 24"><path d="M-8 0H5M0-6l7 6-7 6" fill="none" stroke="#ffcf3a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="rname"><b id="rajaName"></b><span id="rajaMsg"></span></div>
+        <div id="rajaHp"></div>
+      </div>
+      <div id="kitewrap">
+        <div id="shield"></div>
+        <div id="kitein"></div>
+        <svg id="crown" viewBox="0 0 100 70"><path d="M6 64V20l22 20L50 6l22 34 22-20v44Z" fill="#ffcf3a" stroke="#5a2c00" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="46" r="6" fill="#ff3b6b"/><circle cx="6" cy="20" r="5" fill="#fff"/><circle cx="50" cy="6" r="5" fill="#fff"/><circle cx="94" cy="20" r="5" fill="#fff"/></svg>
+      </div>
+      <div id="respawn" hidden>
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle id="respawnArc" cx="60" cy="60" r="52"/></svg>
+        <span id="respawnN"></span>
+      </div>
+    </div>
+
+    <div id="status">Look up — find your kite!</div>
+    <button id="garjana" hidden><i id="garjanaFill"></i><span>🦁 GARJANA</span></button>
+    <div id="controls" class="tilt">
+      <div id="stick"><div id="knob"></div></div>
+      <div id="tugwrap">
+        <svg id="ring" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle id="ringOpp" cx="60" cy="60" r="54"/><circle id="ringYou" cx="60" cy="60" r="54"/></svg>
+        <button id="tug">TUG!</button>
+      </div>
+    </div>
+    <div id="row">
+      <button id="recenter">Re-center</button>
+      <button id="useTouch">Use touch</button>
+    </div>
+  </section>
+
+  <!-- ─────────── moments ─────────── -->
+  <div id="edge" class="ov"></div>
+  <div id="vig" class="ov"></div>
+  <div id="big" class="ov"><div class="gu"></div><div class="en"></div><div class="sub"></div></div>
+  <div id="spot" class="ov"><div>
+    <svg viewBox="0 0 48 48"><rect x="4" y="14" width="30" height="22" rx="5" fill="#fff"/><path d="M34 22l10-6v18l-10-6Z" fill="#fff"/><circle cx="19" cy="25" r="6" fill="#d61f3a"/></svg>
+    You're on the<br>big screen! 🎥<br><small style="font-size:14px;opacity:.8">Look up!</small></div></div>
+  <div id="count" class="ov"></div>
+  <div id="flash" class="ov"></div>
+  <div id="toast"><div id="ticon"></div><div><b id="ttitle"></b><span id="tsub"></span></div></div>
+  <div id="out"><b>OUT</b><span>Cheer from the rooftop!</span><small id="outBy"></small></div>
+  <div id="wait">
+    <b>Waiting for the big screen…</b>
+    <span>The game runs on the big screen — it isn't open yet.</span>
+    <small id="waitHint"></small>
+  </div>
+
+  <!-- ─────────── result card ─────────── -->
+  <section id="final">
+    <div id="fcard">
+      <div class="brand"><span class="gu">કાઈ પો છે!</span><span class="en">KAI PO CHE</span></div>
+      <div id="fkiteWrap"></div>
+      <div id="fname"></div>
+      <div id="frank"></div>
+      <div class="fgrid">
+        <div><b id="fscore">0</b>score</div>
+        <div><b id="fcuts">0</b>cuts</div>
+        <div><b id="fgrade">Cotton</b>best manja</div>
+        <div><b id="fstreak">0</b>best streak</div>
+      </div>
+      <div id="fbadge" hidden></div>
+      <div class="fhint">📸 Screenshot this!</div>
+    </div>
+    <button id="again">Keep flying</button>
   </section>
 
   <!-- Step 1 of 2: our own explainer. The browser/OS prompt only fires after "Allow tilt". -->
@@ -124,8 +145,7 @@
     </div>
   </div>
 
-  <div id="flash"></div>
-  <div id="rotate">Rotate back to portrait 🪁</div>
+  <div id="rotate"><b>🪁</b>Rotate back to portrait</div>
   <script type="module" src="/js/play.js"></script>
 </body>
 </html>
