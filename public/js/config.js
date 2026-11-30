@@ -108,10 +108,10 @@ export const CFG = {
     HP_BASE: 3,                // hp = max(HP_MIN, round(HP_BASE + players / HP_PER))
     HP_PER: 10,
     HP_MIN: 5,
-    MULT: 2.3,                 // rajaPull × MULT vs the gang's summed pull
+    MULT: 2.1,                 // rajaPull × MULT vs the gang's summed pull
     MIN_PULL: 0.75,            // an idle Raja still pulls this hard
     GANG_BONUS: 0.25,          // +25 % per extra attacker
-    K: 0.55,                   // gang meter speed
+    K: 0.7,                    // gang meter speed
     HIT_IMMUNE: 1.2,           // s the Raja can't be hit again after losing HP
     SHOCK_IMPULSE: 0.85,       // attackers thrown back on a hit
     SHOCK_SHIELD: 1.0,         // s attackers can't re-engage after a hit

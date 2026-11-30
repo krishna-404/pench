@@ -113,6 +113,9 @@ export class Phones {
       this.rajaAt = 0; // push the Raja panel to everyone right away
     });
     b.on('garjana', (e) => this.to(e.k, { t: 'garjana', cd: CFG.raja.GARJANA_COOLDOWN }));
+    // crossing the Raja's string: heavy buzz, and the phone shows the gang meter
+    b.on('rajaTouch', (e) => this.to(e.k, { t: 'pench', with: e.raja.name, hue: 46, raja: 1 }));
+    b.on('rajaLeave', (e) => this.to(e.k, { t: 'pe' }));
     b.on('rajaHit', (e) => {
       for (const a of e.attackers) this.to(a, { t: 'msg', text: `💥 You hit the Raja! ${e.hp} to go`, buzz: 'long' });
     });

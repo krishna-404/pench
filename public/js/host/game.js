@@ -7,12 +7,15 @@
 //   penchStart c · penchEnd c        c = { a, b, m (-1..1, + = a winning), x, y, crossing }
 //   cut { winner, loser, x, y, why, bonus, points, gradeUp, out, wait }
 //   lapet { k, why, x, y, out, wait }           (cut with no winner)
+//   sher {k} · underdog {k} · gradeUp {k}       progression
+//   see acts.js (round), raja.js (Raja) and events.js (sky events) for theirs
 import { CFG } from '../config.js';
 import { Emitter, kiteColor, clamp, damp, rand } from './util.js';
 import { buildSkyline } from './skyline.js';
 import { stepKite, updateString, stepFaller, STRING_PTS } from './physics.js';
 import { stepPench, cutKite } from './pench.js';
 import { initRound, stepRound } from './acts.js';
+import { initRaja, stepRaja, crown, hitRaja } from './raja.js';
 
 export class Game {
   constructor() {
@@ -55,6 +58,7 @@ export class Game {
     this.phase = 'lobby';           // lobby | countdown | play | podium
     this.act = -1;                  // index into CFG.acts, -1 outside a round
     initRound(this);
+    initRaja(this);
   }
 
   /** Fresh scores and progression for a new round. */
@@ -87,15 +91,57 @@ export class Game {
     return this.phase === 'play' && a ? a.respawn : CFG.LOBBY_RESPAWN;
   }
 
-  /** Book-keeping for a cut. Fills ev.points / ev.bonus / ev.gradeUp. */
+  /**
+   * Book-keeping for a cut: score, manja grades, Sher bounty, underdog and the
+   * automatic Raja. Fills ev.points / ev.bonus / ev.gradeUp.
+   */
   scoreCut(ev) {
     const { winner, loser } = ev;
     if (!this.scoring) return;
+    const per = CFG.CUTS_PER_GRADE;
+
+    const wasSher = loser.sher;
     loser.cutBy++;
-    if (winner) {
-      winner.cuts++;
-      ev.points = this.actCfg ? this.actCfg.cutMult : 1;
-      winner.score += ev.points;
+    loser.streak = 0;
+    loser.sher = false;
+    loser.boostT = 0;
+    // being cut drops one grade (never below Cotton)
+    loser.grade = Math.max(0, loser.grade - 1);
+    loser.gradePts = loser.grade * per;
+    // cut again and again without a cut of your own → underdog boost next spawn
+    loser.deathStreak++;
+    if (loser.deathStreak >= CFG.UNDERDOG_DEATHS) loser.underdog = true;
+
+    if (!winner) return;
+    winner.cuts++;
+    winner.streak++;
+    winner.deathStreak = 0;
+    winner.underdog = false;
+    if (winner.streak > winner.bestStreak) winner.bestStreak = winner.streak;
+
+    ev.points = this.actCfg ? this.actCfg.cutMult : 1;
+    if (wasSher) ev.bonus = CFG.SHER_BOUNTY;
+    winner.score += ev.points + ev.bonus;
+
+    // +1 manja grade for every CUTS_PER_GRADE cuts
+    if (winner.grade < 3) {
+      winner.gradePts++;
+      const grade = Math.min(3, Math.floor(winner.gradePts / per));
+      if (grade > winner.grade) {
+        winner.grade = grade;
+        ev.gradeUp = true;
+        if (grade > winner.bestGrade) winner.bestGrade = grade;
+        this.bus.emit('gradeUp', { k: winner });
+      }
+    }
+
+    // Sher: a streak puts a bounty on your head; a longer one makes you Raja
+    if (!winner.raja) {
+      if (!winner.sher && winner.streak >= CFG.SHER_STREAK) {
+        winner.sher = true;
+        this.bus.emit('sher', { k: winner });
+      }
+      if (winner.sher && winner.streak >= CFG.raja.AUTO_STREAK && !this.raja && !ev.raja) crown(this, winner);
     }
   }
 
@@ -104,9 +150,17 @@ export class Game {
     return [...this.list].sort((a, b) => b.score - a.score || a.cutBy - b.cutBy || b.cuts - a.cuts || a.idx - b.idx);
   }
 
-  /** Cut a kite with no winner (events, admin). */
+  /** Cut a kite with no winner (pigeons, admin…). A Raja shrugs these off. */
   cut(k, why = 'event') {
+    if (k.raja) return;
     cutKite(this, k, null, { why });
+  }
+
+  /** Give a kite a shield for `secs` seconds (admin, underdog). */
+  shield(k, secs = CFG.UNDERDOG_SHIELD) {
+    if (k.state !== 'fly') this.spawn(k);
+    k.shield = Math.max(k.shield, secs);
+    this.bus.emit('shielded', { k });
   }
 
   // ───────────────────────── players ─────────────────────────
@@ -145,7 +199,7 @@ export class Game {
       score: 0, cuts: 0, cutBy: 0, streak: 0, bestStreak: 0, deathStreak: 0,
       gradePts: 0, grade: 0, bestGrade: 0, boostT: 0,
       sher: false, raja: false, hp: 0, hpMax: 0, size: 1,
-      hitRaja: false, cutRaja: false, stunT: 0,
+      hitRaja: false, cutRaja: false, stunT: 0, onRaja: false, underdog: false, undefeated: false,
       rank: 0,
     };
     const saved = this.ghosts.get(id);
@@ -240,6 +294,14 @@ export class Game {
     k.cx = (k.ax + k.x) / 2;
     k.cy = (k.ay + k.y) / 2;
     if (first) k.age = 0;
+    if (k.underdog && this.scoring) {
+      // underdog boost: a long shield and a temporary +1 manja grade
+      k.underdog = false;
+      k.deathStreak = 0;
+      k.shield = CFG.UNDERDOG_SHIELD;
+      k.boostT = CFG.UNDERDOG_BOOST_TIME;
+      this.bus.emit('underdog', { k });
+    }
     updateString(this, k, 0);
     this.bus.emit('spawn', k);
   }
@@ -285,11 +347,17 @@ export class Game {
 
       if (k.state === 'fly') {
         if (k.shield > 0) k.shield -= dt;
+        if (k.boostT > 0) k.boostT -= dt;
+        if (k.stunT > 0) k.stunT -= dt;
         k.flightT += dt;
         stepKite(this, k, dt);
         updateString(this, k, dt);
         // outside the RAAT ring for too long: the string frays through
-        if (k.outT >= CFG.zone.FRAY_TIME) cutKite(this, k, null, { why: 'zone' });
+        if (k.outT >= CFG.zone.FRAY_TIME) {
+          k.outT = 0;
+          if (k.raja) hitRaja(this, [], null);   // the ring costs a Raja one health
+          else cutKite(this, k, null, { why: 'zone' });
+        }
       } else if (k.state === 'cut') {
         k.respawnT -= dt;
         if (k.respawnT <= 0) {
@@ -300,6 +368,7 @@ export class Game {
     }
 
     stepPench(this, dt);
+    stepRaja(this, dt);
 
     for (let i = this.fallers.length - 1; i >= 0; i--) {
       if (!stepFaller(this, this.fallers[i], dt)) this.fallers.splice(i, 1);

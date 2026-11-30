@@ -5,6 +5,7 @@
 //   heartbeat · lightning {x} · roundEnd · podium {top, ranked, streak, flight, undefeated, rajaSlayer}
 import { CFG } from '../config.js';
 import { rand, smooth, clamp } from './util.js';
+import { spawnRavan, uncrown } from './raja.js';
 
 export function initRound(g) {
   g.phase = 'lobby';
@@ -33,6 +34,7 @@ export function startRound(g, skipCountdown = false) {
   g.contests.clear();
   g.zone.on = false;
   g.zone.k = 0;
+  if (g.raja) uncrown(g, 'removed');
   g.resetScores();
   for (const k of g.list) {
     if (k.state !== 'fly') g.spawn(k);
@@ -64,6 +66,8 @@ function setAct(g, i) {
   if (act.key === 'RAAT') {
     g.zone.on = true;
     g.zone.k = 0;
+    // boss fallback: no Raja by nightfall → Ravan rises
+    if (!g.raja && g.list.length >= 2) spawnRavan(g);
   } else {
     g.zone.on = false;
   }
