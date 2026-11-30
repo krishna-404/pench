@@ -2,7 +2,6 @@
 // meshes (boxes, cylinders, spheres, window quads). The near row is built from
 // the game's skyline so every anchor stands on a real rooftop.
 import * as THREE from 'three';
-import { CFG } from '../config.js';
 import { mulberry32 } from '../host/util.js';
 
 const HOUSE = ['#ecd0ac', '#dba87d', '#cf947b', '#e6bcb4', '#bccbdc', '#dcd3a4', '#cbb5d6', '#aac8b6', '#ead8b8', '#d49d6c', '#e8a9a0', '#9fc0d0'];
@@ -240,6 +239,5 @@ export class City3D {
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
     this.counts = n;
-    void CFG;
   }
 }

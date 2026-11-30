@@ -56,7 +56,7 @@ export function makeSkyMaterial() {
           float tw = 0.65 + 0.35 * sin(uTime * 2.2 + s * 90.0);
           col += vec3(step(0.9955, s) * dot2 * tw * uNight * smoothstep(0.03, 0.3, h)) * 1.4;
         }
-        col += vec3(0.85, 0.9, 1.0) * uFlash * 0.7;
+        col += vec3(0.85, 0.9, 1.0) * uFlash * 0.45;
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,

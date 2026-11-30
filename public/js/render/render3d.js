@@ -57,6 +57,7 @@ const _c = new THREE.Color();
 const _Y = new THREE.Vector3(0, 1, 0);
 const _pts = new Float32Array(STRING_PTS * 3);
 const _p2 = { x: 0, y: 0 };
+const _cols2 = [null, null];
 const FESTIVE = ['#ff5a3c', '#ffcf33', '#2ec4b6', '#ff3d81', '#7b5cff', '#3ddc84', '#ffffff'].map((h) => new THREE.Color(h));
 
 export class Renderer3D {
@@ -520,15 +521,15 @@ export class Renderer3D {
     u.uNight.value = L.night;
     u.uFlash.value = fl;
     u.uTime.value = this.t;
-    this.scene.fog.color.copy(L.fog).lerp(WHITE, fl * 0.5);
+    this.scene.fog.color.copy(L.fog).lerp(WHITE, fl * 0.28);
     this.scene.fog.near = L.fogNear;
     this.scene.fog.far = L.fogFar;
     this.sun.color.copy(L.sunLight);
-    this.sun.intensity = L.sunI + fl * 2.5;
+    this.sun.intensity = L.sunI + fl * 1.6;
     this.sun.position.copy(L.lightDir).multiplyScalar(60);
     this.hemi.color.copy(L.hs);
     this.hemi.groundColor.copy(L.hg);
-    this.hemi.intensity = L.hemiI + fl * 2.2;
+    this.hemi.intensity = L.hemiI + fl * 1.4;
     this.cloudMat.color.copy(L.cloud).lerp(WHITE, fl * 0.6);
     this.cloudMat.opacity = L.cloudOp;
     this.city.winMat.color.copy(L.win);
@@ -1154,7 +1155,9 @@ export class Renderer3D {
         const heat = Math.abs(c.m);
         if (Math.random() < (0.25 + heat * 0.9) * (this.quality >= 2 ? 1 : 0.4)) {
           const lead = c.m >= 0 ? c.a : c.b;
-          this._burst(c.x, c.y, [WHITE, this._vis(lead).lite], 1, 2.5 + heat * 3, 0.3, 0.1 + heat * 0.08, 4);
+          _cols2[0] = WHITE;
+          _cols2[1] = this._vis(lead).lite;
+          this._burst(c.x, c.y, _cols2, 1, 2.5 + heat * 3, 0.3, 0.1 + heat * 0.08, 4);
         }
       }
     }
@@ -1180,6 +1183,14 @@ export class Renderer3D {
     this._ambient(game, sdt, dt);
 
     const r = this.renderer;
+    if (!this._warmed) {
+      // compile every program (including hidden effects and the bloom chain) up front,
+      // so the first night / first pigeon flock doesn't hitch mid-round
+      this._warmed = true;
+      r.compile(this.scene, this.camera);
+      this.bloom.strength = 0;
+      this.composer.render(dt);
+    }
     r.info.reset();
     const L = this.look;
     const useBloom = this.quality >= 3 && L.bloom > 0.04;
