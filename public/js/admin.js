@@ -160,13 +160,16 @@ function send(c, args = {}, label = '', el = null) {
     toast('Not connected to the server', true);
     return false;
   }
-  if (!hostLive()) {
+  // The relay told us there is no big screen: it would drop the command.
+  if (!A.hostOn || !A.state) {
     toast('Big screen offline — nothing to control', true);
     return false;
   }
   A.ws.send(JSON.stringify({ t: 'cmd', c, ...args }));
   if (el) flash(el);
-  if (label) toast(`Sent · ${label}`);
+  // A big screen that is merely slow (no state for a few seconds) still gets the command.
+  if (!hostLive()) toast(`Sent · ${label || c} — big screen is slow to answer`, true);
+  else if (label) toast(`Sent · ${label}`);
   return true;
 }
 

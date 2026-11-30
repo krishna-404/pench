@@ -42,7 +42,7 @@ export function makeSkyMaterial() {
         vec3 col = mix(uBot, uMid, smoothstep(-0.03, 0.2, h));
         col = mix(col, uTop, smoothstep(0.17, 0.52, h));
         float sd = max(dot(d, uSunDir), 0.0);
-        col += uGlowCol * (pow(sd, 5.0) * 0.28 + pow(sd, 48.0) * 0.45);
+        col += uGlowCol * (pow(sd, 5.0) * 0.28 + pow(sd, 48.0) * 0.45) * (1.0 - 0.6 * uNight);
         // sun / moon disc (the moon gets a crescent bite)
         float disc = smoothstep(0.99915, 0.99945, sd);
         vec3 biteDir = normalize(uSunDir + vec3(0.018, 0.008, 0.0));
@@ -52,7 +52,7 @@ export function makeSkyMaterial() {
         if (uNight > 0.02 && h > 0.03) {
           vec3 q = d * 150.0;
           float s = hash(floor(q));
-          float dot2 = smoothstep(0.34, 0.05, length(fract(q) - 0.5));
+          float dot2 = 1.0 - smoothstep(0.05, 0.34, length(fract(q) - 0.5));
           float tw = 0.65 + 0.35 * sin(uTime * 2.2 + s * 90.0);
           col += vec3(step(0.9955, s) * dot2 * tw * uNight * smoothstep(0.03, 0.3, h)) * 1.4;
         }
@@ -292,12 +292,12 @@ export function makeLineMaterial() {
         float s = abs(vSide);
         float a = 1.0 - smoothstep(0.6, 1.0, s);
         float core = 1.0 - smoothstep(0.18, 0.62, s);
-        vec3 col = vCol * (1.0 + uNeon * 0.9);
+        vec3 col = vCol * (1.0 + uNeon * 0.4);
         // travelling glint on Kaanch (phase 0..1) / Golden manja (phase 1..2: two glints)
         if (vMeta.x >= 0.0) {
           float tt = fract(uTime * 0.5 + vMeta.x);
-          float gl = smoothstep(0.05, 0.0, abs(vT - tt));
-          gl += smoothstep(0.05, 0.0, abs(vT - fract(tt + 0.5))) * step(1.0, vMeta.x);
+          float gl = 1.0 - smoothstep(0.0, 0.05, abs(vT - tt));
+          gl += (1.0 - smoothstep(0.0, 0.05, abs(vT - fract(tt + 0.5)))) * step(1.0, vMeta.x);
           col += vec3(1.0, 0.95, 0.8) * gl * 1.8;
         }
         // by day a dark rim keeps the string readable against a bright sky
@@ -326,7 +326,7 @@ export function makePointsMaterial() {
       varying vec4 vC;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = max(1.5, aSize * uScale / max(0.1, -mv.z));
+        gl_PointSize = clamp(aSize * uScale / max(0.1, -mv.z), 1.5, 26.0);
         gl_Position = projectionMatrix * mv;
         vC = aColor;
       }`,
@@ -334,7 +334,7 @@ export function makePointsMaterial() {
       varying vec4 vC;
       void main() {
         float r = length(gl_PointCoord - 0.5);
-        float a = smoothstep(0.5, 0.08, r) * vC.a;
+        float a = (1.0 - smoothstep(0.08, 0.5, r)) * vC.a;
         gl_FragColor = vec4(vC.rgb, a);
         #include <colorspace_fragment>
       }`,
@@ -349,7 +349,7 @@ export function makeLanternMaterial() {
     depthTest: true,
     fog: false,
     blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uAmt: { value: 0 }, uScale: { value: 600 }, uTop: { value: 26 } },
+    uniforms: { uTime: { value: 0 }, uAmt: { value: 0 }, uScale: { value: 600 }, uTop: { value: 17 } },
     vertexShader: /* glsl */`
       attribute vec3 aSeed;     // rise speed, phase, size
       uniform float uTime, uAmt, uScale, uTop;
@@ -363,16 +363,16 @@ export function makeLanternMaterial() {
         gl_PointSize = max(2.0, aSeed.z * uScale / max(0.1, -mv.z));
         gl_Position = projectionMatrix * mv;
         float flick = 0.75 + 0.25 * sin(uTime * 6.0 + aSeed.y * 7.0);
-        vA = uAmt * flick * smoothstep(0.0, 1.5, p.y) * smoothstep(uTop, uTop - 4.0, p.y);
+        vA = uAmt * flick * smoothstep(0.0, 1.5, p.y) * (1.0 - smoothstep(uTop - 4.0, uTop, p.y));
       }`,
     fragmentShader: /* glsl */`
       varying float vA;
       void main() {
         vec2 q = gl_PointCoord - 0.5;
         float r = length(q);
-        float glow = smoothstep(0.5, 0.0, r);
-        float core = smoothstep(0.16, 0.06, max(abs(q.x) * 1.25, abs(q.y)));
-        vec3 col = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.86, 0.6), core) * (0.45 * glow * glow + core * 1.5);
+        float glow = 1.0 - smoothstep(0.0, 0.5, r);
+        float core = 1.0 - smoothstep(0.07, 0.17, max(abs(q.x) * 1.25, abs(q.y)));
+        vec3 col = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.86, 0.6), core) * (0.6 * glow * glow + core * 1.7);
         gl_FragColor = vec4(col, vA);
         #include <colorspace_fragment>
       }`,
