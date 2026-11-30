@@ -1,4 +1,7 @@
-# PENCH! — Build Brief
+# Kai Po Che — Build Brief
+
+> **Renamed during the build:** the game was briefed as "PENCH!" and is now called **Kai Po Che**. The text below is the
+> original brief; read "PENCH!" as the old working title. A *pench* is still the word for a string fight.
 
 > **50 phones. One sky. Cut or get cut.**
 > A real-time Uttarayan kite-fighting party game. A big screen (projector) shows the sky. Anyone in the room scans a QR code, and their phone becomes their kite's spool: tilt to steer, flick to tug. Cross strings with another kite to start a *pench* (string fight); the winner cuts the loser's kite and the screen shouts **"KAI PO CHE!"**

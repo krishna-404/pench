@@ -133,6 +133,13 @@ export class Phones {
     b.on('underdog', (e) => this.to(e.k, { t: 'msg', text: 'Underdog boost! Shield + stronger manja', buzz: 'double' }));
     b.on('shielded', (e) => this.to(e.k, { t: 'msg', text: '🛡 The director gave you a shield', buzz: 'short' }));
 
+    // synced room sounds: every phone plays these together
+    b.on('count', () => this.sfx('beep'));
+    b.on('go', () => this.sfx('go'));
+    b.on('heartbeat', () => this.sfx('heart'));
+    b.on('roundEnd', () => this.sfx('horn'));
+    b.on('rajaFall', () => this.sfx('chime'));
+
     b.on('podium', (r) => {
       const n = r.ranked.length;
       r.ranked.forEach((k, i) => {

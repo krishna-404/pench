@@ -236,6 +236,7 @@ export class Hud {
     qr.classList.toggle('big', big && !this.qrHuge);
     qr.classList.toggle('gone', g.phase === 'podium' && !this.qrHuge);
     $('hint').classList.toggle('hide', g.phase !== 'lobby');
+    $('topc').hidden = g.phase === 'podium';
 
     // kill feed
     const feed = g.feed;

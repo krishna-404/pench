@@ -1,4 +1,4 @@
-// PENCH! — every gameplay / look / sound number lives here.
+// Kai Po Che — every gameplay / look / sound number lives here.
 // World units: the sky is `W` wide (= screen aspect) and 1.0 tall, y points DOWN
 // (0 = top of the sky, 1 = bottom of the screen). Speeds are units per second.
 //

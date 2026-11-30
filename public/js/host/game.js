@@ -12,6 +12,7 @@ import { Emitter, kiteColor, clamp, damp, rand } from './util.js';
 import { buildSkyline } from './skyline.js';
 import { stepKite, updateString, stepFaller, STRING_PTS } from './physics.js';
 import { stepPench, cutKite } from './pench.js';
+import { initRound, stepRound } from './acts.js';
 
 export class Game {
   constructor() {
@@ -53,6 +54,17 @@ export class Game {
 
     this.phase = 'lobby';           // lobby | countdown | play | podium
     this.act = -1;                  // index into CFG.acts, -1 outside a round
+    initRound(this);
+  }
+
+  /** Fresh scores and progression for a new round. */
+  resetScores() {
+    for (const k of this.list) {
+      k.score = 0; k.cuts = 0; k.cutBy = 0; k.streak = 0; k.bestStreak = 0; k.deathStreak = 0;
+      k.gradePts = 0; k.grade = 0; k.bestGrade = 0; k.boostT = 0;
+      k.sher = false; k.hitRaja = false; k.cutRaja = false; k.undefeated = false;
+      k.bestFlight = 0; k.flightT = 0;
+    }
   }
 
   get actCfg() {
@@ -254,6 +266,7 @@ export class Game {
     const dt = dtReal * this.timeScale;
     this.time += dt;
 
+    stepRound(this, dtReal);
     this._wind(dt);
     this._anchors(dtReal);
 
@@ -275,6 +288,8 @@ export class Game {
         k.flightT += dt;
         stepKite(this, k, dt);
         updateString(this, k, dt);
+        // outside the RAAT ring for too long: the string frays through
+        if (k.outT >= CFG.zone.FRAY_TIME) cutKite(this, k, null, { why: 'zone' });
       } else if (k.state === 'cut') {
         k.respawnT -= dt;
         if (k.respawnT <= 0) {

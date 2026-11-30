@@ -1,7 +1,7 @@
 {
-  "name": "pench",
+  "name": "kai-po-che",
   "version": "1.0.0",
-  "description": "PENCH! — a real-time Uttarayan kite-fighting party game. 50 phones. One sky. Cut or get cut.",
+  "description": "Kai Po Che — a real-time Uttarayan kite-fighting party game. 50 phones. One sky. Cut or get cut.",
   "type": "module",
   "private": true,
   "main": "server.js",

@@ -209,7 +209,9 @@ canvas.off { opacity: 0; pointer-events: none; }
 #hint.hide { opacity: 0; }
 #start { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
   background: rgba(8,6,30,.55); pointer-events: auto; cursor: pointer; text-align: center; }
-#start b { display: block; font: calc(var(--u) * 22)/1 var(--display); letter-spacing: .03em; color: var(--gold);
+#start i { display: block; font: 800 calc(var(--u) * 9)/1.2 var(--gu); font-style: normal; color: #fff;
+  text-shadow: 0 calc(var(--u) * .8) 0 rgba(0,0,0,.35); }
+#start b { display: block; font: calc(var(--u) * 19)/1 var(--display); letter-spacing: .03em; color: var(--gold);
   text-shadow: 0 calc(var(--u) * 1.4) 0 rgba(0,0,0,.35); }
 #start span { display: inline-block; margin-top: calc(var(--u) * 2); font: 800 calc(var(--u) * 3.4)/1 system-ui, sans-serif;
   background: #fff; color: var(--ink); padding: calc(var(--u) * 1.4) calc(var(--u) * 3.4); border-radius: calc(var(--u) * 5);

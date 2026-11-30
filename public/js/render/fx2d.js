@@ -147,7 +147,7 @@ export class Particles {
         const p = 1 - k;
         ctx.globalAlpha = k * 0.9;
         ctx.strokeStyle = this.col[i];
-        ctx.lineWidth = Math.max(u, this.size[i] * 0.09 * k + u);
+        ctx.lineWidth = Math.max(u, this.size[i] * 0.045 * k + u);
         ctx.beginPath();
         ctx.arc(x, y, this.size[i] * (0.12 + 0.88 * (1 - (1 - p) * (1 - p))), 0, TAU);
         ctx.stroke();

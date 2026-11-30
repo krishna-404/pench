@@ -1,4 +1,4 @@
-// PENCH! relay server.
+// Kai Po Che relay server.
 // Serves the three pages and relays WebSocket messages between phones, the
 // big-screen host (which runs the whole game) and admin consoles.
 // It holds no game state beyond "who is connected".
@@ -475,7 +475,7 @@ const meter = setInterval(() => {
 }, 2000);
 
 function log(msg) {
-  console.log(`[pench] ${msg}`);
+  console.log(`[kaipoche] ${msg}`);
 }
 
 function shutdown() {

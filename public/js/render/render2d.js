@@ -1423,7 +1423,7 @@ export class Renderer2D {
     const q = this.quality >= 2 ? 1 : 0.5;
     this.parts.burst(P_SPARK, x, y, Math.round(34 * power * q), 1.1 * power, 0.55, 2.4 * u, colors, 0.9);
     this.parts.burst(P_PUFF, x, y, Math.round(6 * q), 0.12, 0.5, 0.02, '#ffffff', 0);
-    this._ring(x, y, 0.16 * power, '#ffffff', 0.45);
+    this._ring(x, y, 0.07 * power, '#ffffff', 0.35);
   }
 
   _onCut(e) {
@@ -1434,8 +1434,8 @@ export class Renderer2D {
     const q = this.quality >= 2 ? 1 : 0.4;
     this.parts.burst(P_PAPER, loser.x, loser.y, Math.round(16 * q), 0.55, 1.9, 0.016, [loser.color.css, loser.color.dark, loser.color.accent], 0.55);
     if (winner) this.parts.burst(P_PAPER, x, y, Math.round(6 * q), 0.4, 1.4, 0.011, [winner.color.css, '#fff'], 0.5);
-    this._ring(x, y, 0.26, '#ffffff', 0.5);
-    this._ring(x, y, 0.4, winner ? winner.color.neon : '#fff', 0.7);
+    this._ring(x, y, 0.11, '#ffffff', 0.4);
+    this._ring(x, y, 0.19, winner ? winner.color.neon : '#fff', 0.6);
     this._whip(loser);
     this.shake = Math.max(this.shake, 0.012);
     this.flash = Math.max(this.flash, 0.9);

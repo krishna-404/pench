@@ -1,4 +1,4 @@
-// PENCH! admin console. The console stays locked until the relay accepts the
+// Kai Po Che admin console. The console stays locked until the relay accepts the
 // key (which only ever comes from the server's ADMIN_KEY env var).
 const $ = (id) => document.getElementById(id);
 

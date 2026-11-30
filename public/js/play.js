@@ -1,4 +1,4 @@
-// PENCH! phone controller. Tilt to steer, flick (or the big button) to tug.
+// Kai Po Che phone controller. Tilt to steer, flick (or the big button) to tug.
 import { CFG } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,22 +10,22 @@ const store = {
 
 const S = {
   ws: null, connected: false, joined: false, kicked: false, backoff: 400,
-  id: 0, name: '', pid: store.get('pench.pid') || '',
+  id: 0, name: '', pid: store.get('kpc.pid') || '',
   x: 0, y: 0, tug: false, roar: false,
   useTouch: false, gotOrientation: false, tilt: 'unknown', // unknown | on | off | denied | blocked | none
   g0: null, b0: null, calib: [],
   lastFlick: 0, lastAig: null,
   offset: 0, rtt: Infinity, pings: 0,
-  muted: store.get('pench.mute') === '1',
+  muted: store.get('kpc.mute') === '1',
   hostOn: true,
 };
 
 if (!S.pid) {
   S.pid = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 20);
-  store.set('pench.pid', S.pid);
+  store.set('kpc.pid', S.pid);
 }
 
-$('name').value = store.get('pench.name') || '';
+$('name').value = store.get('kpc.name') || '';
 // In-app browsers (WhatsApp, Instagram, Facebook…) often hide the motion sensors.
 if (/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|MicroMessenger|Snapchat|; wv\)/i.test(navigator.userAgent)) {
   $('inapp').style.display = 'block';
@@ -45,12 +45,12 @@ const needsBrowserAsk = SENSOR_EVENTS.some((E) => E && typeof E.requestPermissio
 $('fly').addEventListener('click', () => {
   requestWakeLock();
   S.name = $('name').value.trim().slice(0, 14);
-  store.set('pench.name', S.name);
+  store.set('kpc.name', S.name);
   S.joined = true;
   S.kicked = false;
   show('game');
   connect();
-  const pref = store.get('pench.tilt');
+  const pref = store.get('kpc.tilt');
   if (pref === 'yes') askBrowser();          // already agreed in-app: still inside this tap
   else if (pref === 'no') useTouchOnly();
   else openPermSheet();
@@ -63,12 +63,12 @@ function openPermSheet(help = '') {
 }
 
 $('permAllow').addEventListener('click', () => {
-  store.set('pench.tilt', 'yes');
+  store.set('kpc.tilt', 'yes');
   $('perm').classList.remove('on');
   askBrowser();                              // this tap is the user gesture iOS needs
 });
 $('permSkip').addEventListener('click', () => {
-  store.set('pench.tilt', 'no');
+  store.set('kpc.tilt', 'no');
   $('perm').classList.remove('on');
   useTouchOnly();
 });
@@ -195,7 +195,7 @@ const on = {
   },
   hi(m) {
     S.id = m.id;
-    if (m.pid) { S.pid = m.pid; store.set('pench.pid', m.pid); }
+    if (m.pid) { S.pid = m.pid; store.set('kpc.pid', m.pid); }
     S.hostOn = !!m.host;
     $('me').textContent = m.name;
     if (!S.hostOn) status('Waiting for the big screen…');
@@ -312,7 +312,7 @@ $('useTouch').addEventListener('click', () => {
 });
 $('mute').addEventListener('click', () => {
   S.muted = !S.muted;
-  store.set('pench.mute', S.muted ? '1' : '0');
+  store.set('kpc.mute', S.muted ? '1' : '0');
   $('mute').textContent = S.muted ? '🔇' : '🔊';
 });
 $('mute').textContent = S.muted ? '🔇' : '🔊';

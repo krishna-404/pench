@@ -5,6 +5,7 @@ import { Game } from './game.js';
 import { Hud } from './hud.js';
 import { Phones } from './phones.js';
 import { Bots } from './bots.js';
+import { spaceKey } from './acts.js';
 import { Renderer2D } from '../render/render2d.js';
 
 const params = new URLSearchParams(location.search);
@@ -64,6 +65,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   keys.add(e.code);
   switch (e.code) {
+    case 'Space': if (!hud.skipCard()) spaceKey(game); break;
     case 'KeyB': bots.setOn(!bots.on); break;
     case 'KeyQ': hud.toggleQR(); break;
     case 'KeyD': debug.hidden = !debug.hidden; break;
@@ -107,7 +109,7 @@ function frame(now) {
   if (!debug.hidden && now - debugAt > 250) {
     debugAt = now;
     const lines = [
-      `PENCH! · ${net.connected ? 'online' : 'OFFLINE'} · ${fps.toFixed(0)} fps · rtt ${Number.isFinite(net.rtt) ? net.rtt : '–'} ms`,
+      `Kai Po Che · ${net.connected ? 'online' : 'OFFLINE'} · ${fps.toFixed(0)} fps · rtt ${Number.isFinite(net.rtt) ? net.rtt : '–'} ms`,
       `players ${game.list.length} (${bots.humans()} human) · msgs in ${net.mpsIn}/s out ${net.mpsOut}/s`,
       `contests ${game.contests.size} · fallers ${game.fallers.length} · particles ${r2d.parts.n} · timeScale ${game.timeScale.toFixed(2)}`,
       `phase ${game.phase} act ${game.act} · wind ${(game.wind.strength * game.wind.gust).toFixed(2)} @ ${((game.wind.angle * 180) / Math.PI).toFixed(0)}°`,

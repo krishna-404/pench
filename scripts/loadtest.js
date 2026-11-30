@@ -2,7 +2,7 @@
 // and random tugs at 20 Hz.
 //
 //   node scripts/loadtest.js [N=50] [url=ws://localhost:3000] [seconds=0 (forever)]
-//   npm run loadtest -- 60 wss://pench.example.com 200
+//   npm run loadtest -- 60 wss://kaipoche.example.com 200
 import { WebSocket } from 'ws';
 
 const N = Number(process.argv[2]) || 50;

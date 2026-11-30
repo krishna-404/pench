@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1026">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>PENCH! — fly</title>
+<title>Kai Po Che — fly</title>
 <style>
   :root { --kite: #ff9a2e; --ink: #0b1026; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +21,8 @@
   }
   .screen.on { display: flex; }
   #join { justify-content: center; gap: 18px; background: linear-gradient(#3b5bd9, #e984a8 60%, #ffd27a); }
-  #join h1 { font-size: 64px; margin: 0; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #join h1 { font-size: min(13vw, 56px); margin: 0; letter-spacing: 1px; text-shadow: 0 4px 0 rgba(0,0,0,.25); white-space: nowrap; }
+  #gu { font-size: min(9vw, 40px); text-shadow: 0 3px 0 rgba(0,0,0,.25); margin-bottom: -10px; }
   #name {
     width: min(320px, 84vw); font: inherit; font-size: 24px; padding: 14px 16px; border-radius: 16px;
     border: 0; text-align: center; color: var(--ink); user-select: text; -webkit-user-select: text;
@@ -80,7 +81,8 @@
 </head>
 <body>
   <section id="join" class="screen on">
-    <h1>PENCH! 🪁</h1>
+    <div id="gu">કાઈ પો છે!</div>
+    <h1>KAI PO CHE 🪁</h1>
     <input id="name" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="go">
     <button id="fly">Fly!</button>
     <div id="joinMsg"></div>
@@ -115,7 +117,7 @@
   <div id="perm">
     <div id="permCard">
       <h2>Steer by tilting? 🪁</h2>
-      <p>PENCH! uses your phone's motion sensors so you can tilt to steer and flick to tug. Nothing is recorded.</p>
+      <p>Kai Po Che uses your phone's motion sensors so you can tilt to steer and flick to tug. Nothing is recorded.</p>
       <button id="permAllow">Allow tilt</button>
       <button id="permSkip">Use touch instead</button>
       <div id="permHelp"></div>
