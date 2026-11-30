@@ -237,7 +237,7 @@ let frameErrors = 0;
 function frame(now) {
   requestAnimationFrame(frame);   // re-arm first: one bad frame must never freeze the show
   // rAF timestamps can lag behind the hidden-tab ticker's clock: never step backwards
-  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   if (now > last) last = now;
   if (dt > 0) fps += (1 / dt - fps) * 0.05;
 
@@ -249,7 +249,13 @@ function frame(now) {
 }
 
 function drawFrame(dt, now) {
-  step(dt, now);
+  // On a slow frame, run the sim in small steps so the round clock keeps real time.
+  let rem = dt;
+  do {
+    const h = Math.min(rem, 1 / 30);
+    step(h, now);
+    rem -= h;
+  } while (rem > 1e-4);
   const view = director.update(dt);
 
   const fading = now < fadeUntil;
