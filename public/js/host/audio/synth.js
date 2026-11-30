@@ -185,7 +185,7 @@ export function shehnai(A, t, freq, dur, vel = 1, o = {}) {
   mix2.connect(pre);
 
   const g = ctx.createGain();
-  const peak = (soft ? 0.2 : 0.17) * vel;
+  const peak = (soft ? 0.3 : 0.36) * vel;
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(peak, t + 0.03);
   g.gain.setValueAtTime(peak * 0.9, t + Math.max(0.04, dur - 0.07));
@@ -447,7 +447,7 @@ export function snap(A, t, o = {}) {
 export function fallWhoosh(A, t, o = {}) {
   const pan = o.pan || 0;
   hiss(A, A.sfx, t, {
-    dur: 0.8, peak: 0.16 * (o.vel ?? 1), attack: 0.09, type: 'bandpass', f0: 1500 * (o.pitch || 1), f1: 260, q: 1.6, pan,
+    dur: 0.8, peak: 0.26 * (o.vel ?? 1), attack: 0.09, type: 'bandpass', f0: 1500 * (o.pitch || 1), f1: 260, q: 1.6, pan,
   });
   tone(A, A.sfx, t + 0.04, { f0: 880 * (o.pitch || 1), f1: 240, dur: 0.6, peak: 0.035, attack: 0.05, pan });
 }
@@ -458,7 +458,7 @@ export function whoosh(A, t, o = {}) {
   const lo = o.lo || 300;
   const hi = o.hi || 2600;
   const n = hiss(A, o.dest || A.sfx, t, {
-    dur, peak: 0.24 * (o.vel ?? 1), attack: dur * 0.45, type: 'bandpass', f0: o.up ? lo : hi, f1: o.up ? hi : lo, q: 1.2,
+    dur, peak: 0.5 * (o.vel ?? 1), attack: dur * 0.45, type: 'bandpass', f0: o.up ? lo : hi, f1: o.up ? hi : lo, q: 1.2,
   });
   if (o.sweep && A.ctx.createStereoPanner) {
     // re-route through a panner that travels with the wind
@@ -613,7 +613,7 @@ export function thunder(A, t, o = {}) {
   const r = hiss(A, A.sfx, t + 0.03, { dur, peak: 0.6 * v, attack: 0.04, type: 'lowpass', f0: 240, f1: 60, q: 0.8, pink: true, pan: pan * 0.5 });
   // the rumble rolls: wobble its level
   for (let x = 0.2; x < dur - 0.3; x += 0.23) {
-    r.g.gain.setValueAtTime(Math.max(0.02, 0.6 * v * (1 - x / dur) * rnd(0.45, 1)), t + 0.03 + x);
+    r.g.gain.linearRampToValueAtTime(Math.max(0.02, 0.6 * v * (1 - x / dur) * rnd(0.45, 1)), t + 0.03 + x);
   }
   tone(A, A.sfx, t + 0.02, { f0: 68, f1: 30, glide: 1.2, dur: 1.8, peak: 0.6 * v, attack: 0.01 });
 }
@@ -644,14 +644,14 @@ export function flutter(A, t, dir = 1, dur = 3) {
   for (let i = 0; i < n; i++) {
     const k = Math.random();
     hiss(A, A.sfx, t + k * dur, {
-      dur: 0.045, peak: rnd(0.07, 0.17) * Math.sin(Math.min(1, k * 1.2) * Math.PI) + 0.03, attack: 0.008, type: 'bandpass',
+      dur: 0.05, peak: rnd(0.2, 0.45) * Math.sin(Math.min(1, k * 1.2) * Math.PI) + 0.06, attack: 0.008, type: 'bandpass',
       f0: rnd(500, 1300), q: 1.1, pan: (k * 2 - 1) * 0.9 * dir + rnd(-0.15, 0.15),
     });
   }
   // a couple of coos
   for (let i = 0; i < 3; i++) {
     const tt = t + rnd(0.2, dur * 0.7);
-    tone(A, A.sfx, tt, { f0: 420, f1: 330, glide: 0.2, dur: 0.26, peak: 0.035, attack: 0.05, pan: rnd(-0.6, 0.6) });
+    tone(A, A.sfx, tt, { f0: 420, f1: 330, glide: 0.2, dur: 0.26, peak: 0.08, attack: 0.05, pan: rnd(-0.6, 0.6) });
   }
 }
 
@@ -665,7 +665,7 @@ export function suck(A, t, dur = 1.6) {
 export function shimmer(A, t, dur = 1.6, vel = 1) {
   const notes = [1174.7, 1480, 1760, 2349.3, 2960, 3520];
   for (let x = 0; x < dur; x += 0.085) {
-    bell(A, t + x, pick(notes), 0.5, 0.42 * vel * (1 - x / dur * 0.5), { pan: rnd(-0.7, 0.7) });
+    bell(A, t + x, pick(notes), 0.5, 0.9 * vel * (1 - x / dur * 0.5), { pan: rnd(-0.7, 0.7) });
   }
 }
 
@@ -706,7 +706,7 @@ export function chirp(A, t, dest = A.music) {
   for (let i = 0; i < n; i++) {
     const up = Math.random() < 0.6;
     tone(A, dest, t + i * rnd(0.07, 0.11), {
-      f0: base * (up ? 0.86 : 1.12), f1: base * (up ? 1.14 : 0.88), glide: 0.05, dur: 0.075, peak: 0.028, attack: 0.008, pan,
+      f0: base * (up ? 0.86 : 1.12), f1: base * (up ? 1.14 : 0.88), glide: 0.05, dur: 0.075, peak: 0.055, attack: 0.008, pan,
     });
   }
 }

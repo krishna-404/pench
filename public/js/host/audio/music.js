@@ -57,10 +57,10 @@ const LEAD = {
  */
 export const ARR = {
   LOBBY: {
-    key: 'LOBBY', bpm: () => CFG.audio.LOBBY_BPM || 84, scale: MAJ, vol: 0.55,
+    key: 'LOBBY', bpm: () => CFG.audio.LOBBY_BPM || 84, scale: MAJ, vol: 0.42,
     lo: P('X.......x.X.....'), hi: P('....x.......x.o.'), shaker: P('x.o.x.o.x.o.x.o.'),
     lead: { phrases: [LEAD.lobbyA, LEAD.lobbyB], bars: 4, vel: 0.8, soft: true },
-    layers: { drone: 0.7, roar: 0, city: 0.6, birds: 0.25 },
+    layers: { drone: 0.5, roar: 0, city: 0.6, birds: 0.25 },
   },
   COUNT: {
     key: 'COUNT', bpm: () => 120, scale: MAJ, vol: 1,
@@ -68,8 +68,8 @@ export const ARR = {
     extra(seq, t, i) {
       // a quiet roll that swells toward GO
       const k = Math.min(1, Math.max(0, (t - seq.arrStart) / CFG.COUNTDOWN_SECONDS));
-      S.tasha(seq.A, t, 0.1 + 0.4 * k);
-      if (i % 2 === 0) S.tasha(seq.A, t + seq.stepDur / 2, 0.06 + 0.3 * k);
+      S.tasha(seq.A, t, 0.15 + 0.6 * k);
+      if (i % 2 === 0) S.tasha(seq.A, t + seq.stepDur / 2, 0.1 + 0.45 * k);
     },
   },
   SAVAR: {
@@ -232,9 +232,7 @@ export class Sequencer {
     if (!n) return;
     const f = hz(a.scale, n[0]);
     const slide = this.lastFreq && Math.abs(Math.log2(f / this.lastFreq)) < 0.45 ? this.lastFreq : 0;
-    S.shehnai(A_OF(this), t, f, n[1] * this.stepDur * 0.92, L.vel * (a.vol ?? 1), { from: slide, soft: L.soft, bright: L.bright });
+    S.shehnai(this.A, t, f, n[1] * this.stepDur * 0.92, L.vel * (a.vol ?? 1), { from: slide, soft: L.soft, bright: L.bright });
     this.lastFreq = f;
   }
 }
-
-const A_OF = (seq) => seq.A;
