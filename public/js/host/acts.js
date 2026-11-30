@@ -29,6 +29,7 @@ export function startRound(g, skipCountdown = false) {
   g.left = g.roundLen;
   g.sudden = false;
   g.results = null;
+  g.undefeatedRaja = null;
   g.feed.length = 0;
   g.ghosts.clear();
   g.contests.clear();
@@ -88,6 +89,7 @@ export function gotoAct(g, key) {
 export function endRound(g) {
   if (g.phase !== 'play' && g.phase !== 'countdown') return;
   const wasPlay = g.phase === 'play';
+  g.undefeatedRaja = null;
   g.phase = 'podium';
   g.podiumT = CFG.PODIUM_SECONDS;
   g.sudden = false;
@@ -113,7 +115,7 @@ export function endRound(g) {
     })),
     streak,
     flight,
-    undefeated: ranked.find((k) => k.undefeated) || null,
+    undefeated: g.undefeatedRaja || null,
     rajaSlayer: ranked.find((k) => k.cutRaja) || null,
   };
   // everyone flies again for the celebration

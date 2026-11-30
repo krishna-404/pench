@@ -18,6 +18,7 @@ export class Hud {
     this.boardAt = 0;
     this.feedSig = '';
     this.lastPop = 0;
+    this.lastLapet = 0;
     this.bannerTimer = 0;
     this.cardTimer = 0;
     this.spotText = '';
@@ -38,7 +39,13 @@ export class Hud {
   _bind() {
     const b = this.g.bus;
     b.on('cut', (e) => this._onCut(e));
-    b.on('lapet', (e) => this.pop(e.x, e.y, 'લપેટ!', 'LAPET!', `${e.k.name} lost the string`, e.k.color.css, false));
+    b.on('lapet', (e) => {
+      // a pigeon flock can cut a dozen strings at once: one shout is enough
+      const now = performance.now();
+      if (now - this.lastLapet < 700) return;
+      this.lastLapet = now;
+      this.pop(e.x, e.y, 'લપેટ!', 'LAPET!', `${e.k.name} lost the string`, e.k.color.css, false);
+    });
     b.on('act', (e) => this.card(e));
     b.on('count', (e) => this.count(e.n));
     b.on('go', () => this.count('GO!'));
@@ -52,7 +59,6 @@ export class Hud {
     b.on('rajaCrowned', (e) => this.banner(`👑 ${e.k.name.toUpperCase()} IS RAJA`, 'Cut him down — it takes a gang!', 'gold', 4));
     b.on('rajaHit', (e) => this.note(`💥 The Raja is hit! ${e.hp} left`));
     b.on('rajaFall', (e) => this.banner('👑 THE RAJA FALLS!', e.by ? `${e.by.name} landed the final cut` : '', 'gold', 4.5));
-    b.on('rajaGone', (e) => { if (e.why === 'survived') this.banner(`👑 ${e.k.name.toUpperCase()} — UNDEFEATED RAJA`, `+${CFG.raja.SURVIVE_REWARD}`, 'gold', 4); });
     b.on('eventWarn', (e) => this.banner(e.title, e.sub, 'warn', CFG.events.WARN + 1.2));
     b.on('golden', (e) => this.note(`✨ ${e.k.name} caught the Golden kite! +${CFG.events.golden.reward}`));
     b.on('podium', (e) => this.podium(e));
@@ -194,6 +200,7 @@ export class Hud {
     if (r.flight && r.flight.s > 1) awards.push(`<div class="award"><b>LONGEST FLIGHT</b>${esc(r.flight.name)} · ${Math.round(r.flight.s)} s</div>`);
     if (r.rajaSlayer) awards.push(`<div class="award"><b>RAJA SLAYER</b>${esc(r.rajaSlayer.name)}</div>`);
     const el = $('podium');
+    $('banner').hidden = true;
     el.innerHTML = `<h1>${r.top.length ? 'KAI PO CHE!' : 'ROUND OVER'}</h1><div class="steps">${steps}</div><div class="awards">${awards.join('')}</div>`;
     el.hidden = false;
   }

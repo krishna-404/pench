@@ -44,6 +44,7 @@ export class Renderer2D {
     this.rain = new Rain();
     this.rainAmt = 0;
     this.lanternAmt = 0;
+    this.podT = 0;
 
     this.far = buildBackdrop(11, 0.80, 0.16, 0.035, 0.08);
     this.mid = buildBackdrop(23, 0.86, 0.13, 0.04, 0.09);
@@ -73,6 +74,10 @@ export class Renderer2D {
     b.on('lightning', (e) => this.active && this._onLightning(e));
     b.on('fireworks', (e) => this.active && this.fireworks(e && e.n));
     b.on('golden', (e) => this.active && this._burst(e.x, e.y, [GOLD, '#fff'], 1.4));
+    b.on('sudden', () => this.active && this.fireworks(5));
+    b.on('podium', () => { this.podT = 0; if (this.active) this.fireworks(7); });
+    b.on('gradeUp', (e) => this.active && this._ring(e.k.x, e.k.y, 0.09, e.k.grade >= 3 ? GOLD : '#bff6ff', 0.6));
+    b.on('sher', (e) => this.active && this._ring(e.k.x, e.k.y, 0.14, GOLD, 0.8));
   }
 
   resize(w, h, dpr) {
@@ -376,6 +381,8 @@ export class Renderer2D {
 
     // ── 23. vignettes ──
     this._vignettes(ctx, game, view, st, dt);
+
+    if (game.phase === 'podium') this._podium(ctx, game, st, dt);
 
     // ── 24. toran bunting along the top edge ──
     this._toran(ctx, game);
@@ -1362,6 +1369,33 @@ export class Renderer2D {
     ctx.globalAlpha = 0.28 + this.mix.dark * 0.4;
     ctx.drawImage(st.vignette, -this.cv.width * 0.12, -this.cv.height * 0.12, this.cv.width * 1.24, this.cv.height * 1.24);
     ctx.globalAlpha = 1;
+  }
+
+  /** Podium: spotlight beams sweep the stage and confetti cannons fire from both corners. */
+  _podium(ctx, game, st, dt) {
+    const d = this.dpr;
+    const W = this.cv.width;
+    const H = this.cv.height;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const ox = W * (0.25 + 0.25 * i);
+      const a = Math.sin(this.t * 0.9 + i * 2.1) * 0.42;
+      ctx.setTransform(1, 0, 0, 1, ox, -H * 0.06);
+      ctx.rotate(a);
+      ctx.globalAlpha = 0.3 + 0.08 * Math.sin(this.t * 3 + i);
+      const bw = H * 0.34;
+      ctx.drawImage(st.beam, -bw / 2, 0, bw, H * 1.15);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const before = Math.floor(this.podT / 0.9);
+    this.podT += dt;
+    if (Math.floor(this.podT / 0.9) !== before && this.quality >= 2) {
+      this.confetti(0.04, 0.96, -Math.PI * 0.3, 46);
+      this.confetti(this.W - 0.04, 0.96, -Math.PI * 0.7, 46);
+    }
+    void d;
   }
 
   /** Picture-in-picture focus cam in the lower-right corner. */

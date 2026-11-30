@@ -479,6 +479,25 @@ export function buildCity(kind, blocks, rect, ppu, pal) {
       ctx.fillStyle = body;
     }
 
+    // neighbours watching from the roofs (static silhouettes; the players' own
+    // figures are drawn live in their kite colours)
+    if (b.shade > 0.52 && !b.minaret) {
+      const n = 1 + Math.floor(b.shade * 3) % 3;
+      for (let i = 0; i < n; i++) {
+        const px = b.x0 + w * (0.22 + 0.56 * ((i + b.shade * 7) % 1));
+        const h = 0.017 + ((i * 7 + b.i) % 3) * 0.002;
+        ctx.fillRect(px - 0.0028, b.top - 0.006 - h * 0.62, 0.0056, h * 0.62);
+        ctx.beginPath();
+        ctx.arc(px, b.top - 0.006 - h * 0.78, 0.0032, 0, TAU);
+        ctx.fill();
+        if ((i + b.i) % 2 === 0) {
+          // arms up, cheering
+          ctx.fillRect(px - 0.006, b.top - 0.006 - h * 0.98, 0.0016, h * 0.42);
+          ctx.fillRect(px + 0.0044, b.top - 0.006 - h * 0.98, 0.0016, h * 0.42);
+        }
+      }
+    }
+
     // rim light along the roof edge
     ctx.fillStyle = pal.nearEdge;
     ctx.fillRect(b.x0 - 0.002, b.top - 0.0052, w + 0.004, 0.0016);

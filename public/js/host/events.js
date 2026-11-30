@@ -68,7 +68,7 @@ function kabutar() {
       ctx.fillStyle = 'rgba(18,12,36,0.92)';
       for (const b of this.birds) {
         const flap = Math.sin(this.t * 16 + b.ph);
-        const s = 0.016;
+        const s = 0.026;
         const d = this.dir;
         ctx.beginPath();
         // body
@@ -170,7 +170,8 @@ function golden() {
       }
       k.bx0 = minx; k.bx1 = maxx; k.by0 = miny; k.by1 = maxy;
 
-      if (!this.taken) {
+      // it glows for a moment before it can be caught, so the room sees it arrive
+      if (!this.taken && this.t > c.grace) {
         for (const p of g.list) {
           if (!canFight(p)) continue;
           if (p.bx1 < k.bx0 || k.bx1 < p.bx0 || p.by1 < k.by0 || k.by1 < p.by0) continue;
@@ -210,7 +211,7 @@ function golden() {
       }
       const st = r._staticSprites();
       const gr = CFG.KITE_SIZE * k.size * 2.2;
-      ctx.globalAlpha = 0.6 + 0.2 * Math.sin(this.t * 5);
+      ctx.globalAlpha = (0.6 + 0.2 * Math.sin(this.t * 5)) * (this.t > c.grace ? 1 : 0.5);
       ctx.drawImage(st.gold, k.x - gr, k.y - gr, gr * 2, gr * 2);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;

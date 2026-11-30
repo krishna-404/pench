@@ -23,6 +23,7 @@ export function initRaja(g) {
     const R = rj.k;
     R.score += CFG.raja.SURVIVE_REWARD;
     R.undefeated = true;
+    g.undefeatedRaja = { name: R.name };   // kept for the podium even if the boss kite is removed
     uncrown(g, 'survived');
   });
 }

@@ -25,7 +25,8 @@ export class Bots {
   update(dt) {
     const g = this.g;
     const bots = g.list.filter((k) => k.bot && !k.boss);
-    const want = this.on ? Math.max(0, CFG.bots.FILL_TO - this.humans()) : 0;
+    // top small rooms up to FILL_TO, and always keep MIN computer players around
+    const want = this.on ? Math.max(CFG.bots.MIN, CFG.bots.FILL_TO - this.humans()) : 0;
 
     // add / remove one at a time so the sky changes gently
     this.cool -= dt;

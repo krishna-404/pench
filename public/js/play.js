@@ -196,21 +196,19 @@ const on = {
   hi(m) {
     S.id = m.id;
     if (m.pid) { S.pid = m.pid; store.set('kpc.pid', m.pid); }
-    S.hostOn = !!m.host;
     $('me').textContent = m.name;
-    if (!S.hostOn) status('Waiting for the big screen…');
+    setHost(!!m.host);
   },
-  host(m) {
-    S.hostOn = !!m.on;
-    if (!S.hostOn) status('Waiting for the big screen…');
-  },
+  host(m) { setHost(!!m.on); },
   full() { S.joined = false; show('join'); $('joinMsg').textContent = 'The sky is full — try again in a minute.'; },
   kicked() { S.kicked = true; S.joined = false; show('join'); $('joinMsg').textContent = 'You were removed by the host.'; },
   you(m) {
+    setHost(true);
     document.documentElement.style.setProperty('--kite', m.color);
     $('me').textContent = m.name;
   },
   stat(m) {
+    setHost(true);
     $('score').textContent = m.score;
     $('rank').textContent = `#${m.rank}/${m.n}`;
     $('left').textContent = m.phase === 'play' ? fmt(m.left) : m.phase === 'lobby' ? 'LOBBY' : '';
@@ -235,6 +233,16 @@ const on = {
   msg(m) { status(m.text); },
   sfx() { /* synced room sounds arrive with the phone-wow milestone */ },
 };
+
+// The game runs on the big screen (the main page). Show a waiting note only
+// while it is offline, and clear it by itself once it is back.
+const WAITING = 'Waiting for the big screen… (open the main page on a laptop)';
+function setHost(on) {
+  if (on === S.hostOn && (on || $('status').textContent === WAITING)) return;
+  S.hostOn = on;
+  if (!on) status(WAITING);
+  else if ($('status').textContent === WAITING) status('Look up — find your kite!');
+}
 
 function fmt(s) {
   s = Math.max(0, Math.ceil(s));

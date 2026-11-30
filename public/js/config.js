@@ -143,9 +143,9 @@ export const CFG = {
     JITTER: 4,
     WARN: 2,                   // s of warning banner
     IN_RAAT: false,
-    kabutar: { birds: 26, speed: 0.55, radius: 0.028, band: 0.28 },
+    kabutar: { birds: 30, speed: 0.5, radius: 0.03, band: 0.28 },
     downdraft: { time: 4, force: 1.5 },
-    golden: { speed: 0.16, reward: 3, time: 14 },
+    golden: { speed: 0.16, reward: 3, time: 14, grace: 2.5 },
     gust: { speed: 0.5, width: 0.22, force: 2.6 },
   },
 
@@ -156,7 +156,8 @@ export const CFG = {
 
   // ── bots ───────────────────────────────────────────────────────────────
   bots: {
-    FILL_TO: 8,
+    FILL_TO: 8,                // small rooms are topped up to this many kites
+    MIN: 3,                    // computer players that always stay, so newcomers have someone to cut
     NAMES: ['Dhokla', 'Fafda', 'Jalebi', 'Khaman', 'Undhiyu', 'Chikki', 'Thepla', 'Khandvi'],
     INPUT_SCALE: 0.7,
     TUG_CHANCE: 0.25,          // tugs per second while fighting
