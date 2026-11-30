@@ -16,19 +16,27 @@ The brief is in [BRIEF.md](BRIEF.md). This file tracks what exists, what's next 
   per-phone events (`host/phones.js`); bots (`host/bots.js`).
 - **M4 — Round loop.** `host/acts.js`: lobby → 3-2-1 → SAVAR → PENCH KHULLA → AANDHI → RAAT (zone shrink, sudden
   death) → podium → lobby. `Space` starts / ends / skips. `?round=N` scales the acts.
+- **M5 — Progression + Raja.** Manja grades, Sher bounty, underdog boost, RAAT ring fray, sudden death,
+  `host/raja.js` (auto-crown at a 5-streak, gang pench, GARJANA, slow-mo fall + rewards, Ravan fallback).
+- **Deployable early cut.** `Dockerfile` + `README.md` (Dokploy steps) landed ahead of M11 so hosting can start.
 - **Renamed** from "PENCH!" to **Kai Po Che** (owner request). "Pench" remains the word for a string fight.
 
 ## Next
 
-- M5 Progression + Raja → M6 2D wow + sound → M6b Phone wow → M7 Admin + director → M8 3D → M9 Sky events →
-  M10 Bots + load test → M11 Polish + deploy.
+- M6 2D wow polish + sound → M6b Phone wow → M7 Admin console + director → M8 3D → M9 Sky events →
+  M10 Load test pass → M11 Polish + tuning.
+- Not built yet at this commit: sound, the phone "cockpit" UI, the admin console UI (the page only unlocks and
+  shows raw state), the camera director, 3D mode, sky events.
 
 ## Known issues
 
 - Not yet tested on real phones (iOS Safari / Android Chrome tilt sensors). Do this over HTTPS before the demo.
+- The Docker image has not been built here (no Docker daemon in the build sandbox). A clean `npm ci --omit=dev`
+  install of the same files boots and answers `/health`.
 
 ## Tuning values changed from the brief
 
 - `CUT_HITSTOP_GAP = 0.35 s`: hit-stop is rate-limited so a 50-kite sky doesn't stutter (the brief asks for a
   hit-stop on every cut; with cuts every second that froze the game too often).
+- `raja.MULT = 2.1`, `raja.K = 0.7`: a gang of 3–4 lands a hit roughly every 2 s in testing.
 - `LOBBY_CUTS = true`: strings can cut in the lobby (never scored) so waiting players have something to do.
