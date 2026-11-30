@@ -117,7 +117,12 @@ const commands = makeCommands({
 });
 
 net
-  .on('roster', (m) => { for (const p of m.players) game.addPlayer(p.id, p.name); })
+  .on('roster', (m) => {
+    // (re)connected to the relay: sync with who is really there
+    const here = new Set(m.players.map((p) => p.id));
+    for (const k of game.list) if (!k.bot && k.id > 0 && !here.has(k.id)) game.dropPlayer(k.id);
+    for (const p of m.players) game.addPlayer(p.id, p.name);
+  })
   .on('join', (m) => game.addPlayer(m.id, m.name))
   .on('leave', (m) => game.dropPlayer(m.id))
   .on('i', (m) => game.input(m.id, m.x, m.y, m.g, m.r))
