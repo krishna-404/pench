@@ -54,6 +54,7 @@ export class Game {
     this.sudden = false;            // sudden death: cut kites stay out
     this.left = 0;                  // seconds left in the round
     this.raja = null;               // { k, m, attackers[], hitters:Set, immune, cd } while a Raja flies
+    this.events = null;             // SkyEvents (events.js) attaches itself here
 
     this.phase = 'lobby';           // lobby | countdown | play | podium
     this.act = -1;                  // index into CFG.acts, -1 outside a round
@@ -369,6 +370,7 @@ export class Game {
 
     stepPench(this, dt);
     stepRaja(this, dt);
+    if (this.events) this.events.update(dt);
 
     for (let i = this.fallers.length - 1; i >= 0; i--) {
       if (!stepFaller(this, this.fallers[i], dt)) this.fallers.splice(i, 1);

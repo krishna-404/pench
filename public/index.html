@@ -7,9 +7,13 @@
 <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/noto-sans-gujarati-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/host.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
 </head>
 <body>
   <canvas id="c2d"></canvas>
+  <div id="s3d" class="stage off"></div>
 
   <div id="hud">
     <!-- top centre: act, timer, wind, kill feed -->
