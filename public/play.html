@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PENCH! — fly</title>
+<style>
+  :root { --kite: #ff9a2e; --ink: #0b1026; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800;
+    touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  .screen {
+    position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  }
+  .screen.on { display: flex; }
+  #join { justify-content: center; gap: 18px; background: linear-gradient(#3b5bd9, #e984a8 60%, #ffd27a); }
+  #join h1 { font-size: 64px; margin: 0; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #name {
+    width: min(320px, 84vw); font: inherit; font-size: 24px; padding: 14px 16px; border-radius: 16px;
+    border: 0; text-align: center; color: var(--ink); user-select: text; -webkit-user-select: text;
+  }
+  #fly {
+    width: min(320px, 84vw); font: inherit; font-size: 32px; padding: 18px; border-radius: 20px; border: 0;
+    background: #ffcf33; color: var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.25);
+  }
+  #joinMsg { min-height: 22px; font-size: 15px; opacity: .9; text-align: center; }
+  #game { background: var(--kite); justify-content: space-between; }
+  #top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; font-size: 16px; }
+  #net { width: 12px; height: 12px; border-radius: 50%; background: #3ddc84; display: inline-block; }
+  #net.off { background: #ff4d4d; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  #score { font-size: 84px; line-height: 1; text-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  #mid { text-align: center; }
+  #status { font-size: 20px; min-height: 52px; text-align: center; padding: 0 8px; }
+  #stick {
+    width: min(70vw, 300px); aspect-ratio: 1; border-radius: 50%; background: rgba(0,0,0,.18);
+    border: 3px solid rgba(255,255,255,.5); position: relative; display: none;
+  }
+  #stick.on { display: block; }
+  #knob {
+    position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%;
+    border-radius: 50%; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25);
+  }
+  #tug {
+    width: 100%; font: inherit; font-size: 34px; padding: 22px; border: 0; border-radius: 24px;
+    background: #fff; color: var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.25);
+  }
+  #tug:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  #garjana { display: none; width: 100%; font: inherit; font-size: 26px; padding: 16px; border: 0;
+    border-radius: 20px; background: #ffd700; color: var(--ink); margin-bottom: 10px; }
+  #garjana.on { display: block; }
+  .row { display: flex; gap: 10px; width: 100%; }
+  .small { flex: 1; font: inherit; font-size: 14px; padding: 12px 6px; border-radius: 14px; border: 0;
+    background: rgba(0,0,0,.25); color: #fff; }
+  #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: #fff; transition: opacity .35s; }
+  #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: var(--ink); font-size: 24px; text-align: center; z-index: 20; }
+  @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+  <section id="join" class="screen on">
+    <h1>PENCH! 🪁</h1>
+    <input id="name" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+    <button id="fly">Fly!</button>
+    <div id="joinMsg"></div>
+  </section>
+
+  <section id="game" class="screen">
+    <div id="top">
+      <div><span id="net"></span> <span id="me"></span></div>
+      <div id="rank">#–/–</div>
+      <div id="left">–:––</div>
+    </div>
+    <div id="mid">
+      <div id="score">0</div>
+      <div id="grade">Cotton</div>
+      <div id="rajaPanel"></div>
+    </div>
+    <div id="status">Look up — find your kite!</div>
+    <div id="stick"><div id="knob"></div></div>
+    <div style="width:100%">
+      <button id="garjana">GARJANA 🦁</button>
+      <button id="tug">TUG!</button>
+      <div class="row" style="margin-top:10px">
+        <button class="small" id="recenter">Re-center</button>
+        <button class="small" id="useTouch">Use touch</button>
+        <button class="small" id="mute">🔊</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="flash"></div>
+  <div id="rotate">Rotate back to portrait 🪁</div>
+  <script type="module" src="/js/play.js"></script>
+</body>
+</html>

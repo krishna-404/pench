@@ -1,0 +1,19 @@
+{
+  "name": "pench",
+  "version": "1.0.0",
+  "description": "PENCH! — a real-time Uttarayan kite-fighting party game. 50 phones. One sky. Cut or get cut.",
+  "type": "module",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "loadtest": "node scripts/loadtest.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
