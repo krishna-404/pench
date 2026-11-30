@@ -90,8 +90,9 @@ export class Bots {
     }
 
     const s = CFG.bots.INPUT_SCALE;
-    const ix = clamp((b.tx - k.x) * 4, -1, 1) * s;
-    const iy = clamp((k.y - b.ty) * 4, -1, 1) * s;
+    const gain = CFG.bots.GAIN;
+    const ix = clamp((b.tx - k.x) * gain, -1, 1) * s;
+    const iy = clamp((k.y - b.ty) * gain, -1, 1) * s;
 
     let fighting = false;
     for (const c of g.contests.values()) if (c.a === k || c.b === k) { fighting = true; break; }

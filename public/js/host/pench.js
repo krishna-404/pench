@@ -15,7 +15,8 @@ export function effGrade(k) {
 
 /** pull = speed/maxSpeed + (tugging ? TUG_PULL : 0) + grade × GRADE_PULL */
 export function pullOf(k) {
-  return k.speed / CFG.MAX_SPEED + (k.tugT > 0 ? CFG.TUG_PULL : 0) + effGrade(k) * CFG.GRADE_PULL;
+  // speed is measured against the paced human top speed, so slower bots pull a little less
+  return k.speed / (CFG.MAX_SPEED * CFG.PACE) + (k.tugT > 0 ? CFG.TUG_PULL : 0) + effGrade(k) * CFG.GRADE_PULL;
 }
 
 /**

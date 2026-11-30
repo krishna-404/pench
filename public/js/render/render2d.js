@@ -736,7 +736,7 @@ export class Renderer2D {
       if (k.state !== 'fly') { v.tailInit = false; v.trailN = 0; continue; }
       // bank with horizontal speed + flutter wobble
       const flutter = Math.sin(this.t * 9 + v.ph) * 0.035 + Math.sin(this.t * 2.3 + v.ph * 2) * 0.05;
-      const target = clamp(k.vx * 0.95, -0.6, 0.6) + flutter + (k.tugT > 0 ? Math.sin(this.t * 40) * 0.05 : 0);
+      const target = clamp((k.vx * 0.95) / CFG.PACE, -0.6, 0.6) + flutter + (k.tugT > 0 ? Math.sin(this.t * 40) * 0.05 : 0);
       v.rot += (target - v.rot) * damp(10, sdt || 0.016);
 
       const size = CFG.KITE_SIZE * k.size;
@@ -950,8 +950,8 @@ export class Renderer2D {
     ctx.lineCap = 'round';
     for (const k of list) {
       if (k.state !== 'fly') continue;
-      const sp = k.speed / CFG.MAX_SPEED;
-      if (sp < 0.55) continue;
+      const sp = k.speed / (CFG.MAX_SPEED * CFG.PACE);
+      if (sp < 0.7) continue;
       const v = this.vis.get(k.id);
       if (!v || v.trailN < 3) continue;
       const R = v.trail;

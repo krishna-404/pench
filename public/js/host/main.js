@@ -162,6 +162,12 @@ window.addEventListener('keydown', (e) => {
     case 'KeyV': setMode(mode === '2d' ? '3d' : '2d', true); break;
     case 'KeyA': director.setAuto(!director.auto); break;
     case 'KeyD': debug.hidden = !debug.hidden; break;
+    case 'BracketLeft':
+    case 'BracketRight':
+      // [ slower · ] faster — overall kite speed
+      CFG.PACE = Math.max(0.3, Math.min(1.5, Math.round((CFG.PACE + (e.code === 'BracketLeft' ? -0.05 : 0.05)) * 100) / 100));
+      hud.note(`Kite speed ${Math.round(CFG.PACE * 100)}%`);
+      break;
     case 'KeyF':
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen().catch(() => {});
@@ -247,7 +253,7 @@ function frame(now) {
     debug.textContent = [
       `Kai Po Che · ${net.connected ? 'online' : 'OFFLINE'} · ${fps.toFixed(0)} fps · ${mode.toUpperCase()} q${mode === '3d' && r3d ? r3d.quality ?? '-' : q2d} · rtt ${Number.isFinite(net.rtt) ? net.rtt : '–'} ms`,
       `players ${game.list.length} (${bots.humans()} human) · msgs in ${net.mpsIn}/s out ${net.mpsOut}/s`,
-      `contests ${game.contests.size} · fallers ${game.fallers.length} · particles ${rr.parts ? rr.parts.n : '-'} · timeScale ${game.timeScale.toFixed(2)}`,
+      `pace ${CFG.PACE.toFixed(2)} · bot pace ${CFG.bots.SPEED.toFixed(2)} · contests ${game.contests.size} · fallers ${game.fallers.length} · particles ${rr.parts ? rr.parts.n : '-'} · timeScale ${game.timeScale.toFixed(2)}`,
       `phase ${game.phase} act ${game.actCfg ? game.actCfg.key : '-'} · wind ${(game.wind.strength * game.wind.gust).toFixed(2)} @ ${((game.wind.angle * 180) / Math.PI).toFixed(0)}°`,
       `director ${director.auto ? 'AUTO' : 'MANUAL'} · shot ${view.shot}${view.target ? ` → ${view.target.name}` : ''} · events ${events.active.map((e) => e.kind).join(',') || '-'}`,
       `raja ${game.raja ? `${game.raja.k.name} ${game.raja.k.hp}/${game.raja.k.hpMax} m ${game.raja.m.toFixed(2)} ×${game.raja.attackers.length}` : '-'}`,

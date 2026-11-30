@@ -8,10 +8,11 @@
 //   event {name:'kabutar'|'downdraft'|'golden'|'gust'} · ravan · fireworks
 //   qr {on} · bots {on}
 //   vol {v:0..1} · music {on} · sfx {on} · cheer · fill
+//   pace {v:0.3..1.5}  overall kite speed · botpace {v:0.3..1.2}  bot speed relative to humans
 //
 // State  { t:'state', ... } at 2 Hz:
 //   phase, act, left, sudden, paused, n, humans, fps, mps, mode, auto, shot, focus, pip,
-//   bots, qr, raja, events[], vol, music, sfx, audio (unlocked?),
+//   bots, qr, raja, events[], vol, music, sfx, audio (unlocked?), pace, botpace,
 //   players: [{ id, n, c, h, g, k, s, st, sh, rj, on, bot, fly }]   sorted by score
 //     n name · c css colour · h hue · g grade · k cuts · s score · st streak
 //     sh sher · rj raja · on connected · bot · fly (1 = in the sky)
@@ -58,6 +59,8 @@ export function makeCommands({ game, net, hud, bots, director, events, audio, se
     vol: (m) => Number.isFinite(m.v) && audio.setMaster(Math.max(0, Math.min(1, m.v))),
     music: (m) => audio.setMusic(bool(m.on)),
     sfx: (m) => audio.setSfx(bool(m.on)),
+    pace: (m) => { if (Number.isFinite(m.v)) CFG.PACE = Math.max(0.3, Math.min(1.5, m.v)); },
+    botpace: (m) => { if (Number.isFinite(m.v)) CFG.bots.SPEED = Math.max(0.3, Math.min(1.2, m.v)); },
     cheer: () => audio.play('cheer'),
     fill: () => audio.play('fill'),
   };
@@ -99,6 +102,7 @@ export function makeCommands({ game, net, hud, bots, director, events, audio, se
       raja: game.raja ? game.raja.k.id : null,
       events: events.active.map((e) => e.kind),
       vol: a.vol, music: a.music ? 1 : 0, sfx: a.sfx ? 1 : 0, audio: a.unlocked ? 1 : 0,
+      pace: Math.round(CFG.PACE * 100) / 100, botpace: Math.round(CFG.bots.SPEED * 100) / 100,
       players: game.ranked().map((k) => ({
         id: k.id, n: k.name, c: k.color.css, h: Math.round(k.color.hue), g: effGrade(k), k: k.cuts, s: k.score,
         st: k.streak, sh: k.sher ? 1 : 0, rj: k.raja ? 1 : 0, on: k.connected ? 1 : 0, bot: k.bot ? 1 : 0,

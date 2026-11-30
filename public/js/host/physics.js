@@ -53,20 +53,24 @@ export function stepKite(g, k, dt) {
       k.tugCd = CFG.TUG_COOLDOWN;
       k.tugFlash = 0.4;
       const sp = Math.hypot(k.vx, k.vy);
+      const imp = CFG.TUG_IMPULSE * CFG.PACE * k.speedMul;
       if (sp > 0.06) {
-        k.vx += (k.vx / sp) * CFG.TUG_IMPULSE;
-        k.vy += (k.vy / sp) * CFG.TUG_IMPULSE;
+        k.vx += (k.vx / sp) * imp;
+        k.vy += (k.vy / sp) * imp;
       } else {
-        k.vy -= CFG.TUG_IMPULSE; // nearly still: straight up
+        k.vy -= imp; // nearly still: straight up
       }
       g.bus.emit('tug', k);
     }
   }
 
-  // ── forces ──
+  // ── forces ── (PACE scales how fast kites move without touching timers)
+  k.speedMul = k.bot ? CFG.bots.SPEED : 1;
+  const pace = CFG.PACE;
+  const thrust = CFG.THRUST * pace * k.speedMul;
   const w = windAt(g, k.x, k.y);
-  let ax = k.inX * CFG.THRUST + w[0] * CFG.WIND_PUSH;
-  let ay = -k.inY * CFG.THRUST + w[1] * CFG.WIND_PUSH + CFG.GRAVITY;
+  let ax = k.inX * thrust + w[0] * CFG.WIND_PUSH * pace;
+  let ay = -k.inY * thrust + (w[1] * CFG.WIND_PUSH + CFG.GRAVITY) * pace;
 
   // soft floor just above the rooftops
   const floor = k.ay - CFG.FLOOR_ABOVE_ROOF;
@@ -92,7 +96,7 @@ export function stepKite(g, k, dt) {
   k.vx *= drag;
   k.vy *= drag;
 
-  const maxS = CFG.MAX_SPEED * (k.tugT > 0 ? CFG.TUG_SPEED_MULT : 1) * k.speedMul;
+  const maxS = CFG.MAX_SPEED * pace * (k.tugT > 0 ? CFG.TUG_SPEED_MULT : 1) * k.speedMul;
   const sp = Math.hypot(k.vx, k.vy);
   if (sp > maxS) {
     // ease down to the cap so a tug's extra speed bleeds off instead of snapping

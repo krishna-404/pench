@@ -57,6 +57,7 @@ export const CFG = {
   MAX_ASPECT: 2.4,
 
   // ── flight physics ─────────────────────────────────────────────────────
+  PACE: 0.75,                  // overall kite speed (1 = original). Admin slider / [ and ] keys change it live
   THRUST: 2.3,
   GRAVITY: 0.22,
   LIFT: 0.22,                  // steady updraft that cancels gravity in calm air
@@ -76,7 +77,7 @@ export const CFG = {
   TUG_TIME: 0.45,
   TUG_COOLDOWN: 0.7,
   TUG_IMPULSE: 0.34,
-  TUG_SPEED_MULT: 1.7,
+  TUG_SPEED_MULT: 1.5,
 
   // ── pench (string fights) ──────────────────────────────────────────────
   PENCH_BASE: 0.5,             // even fights end in ~2 s
@@ -160,8 +161,10 @@ export const CFG = {
     MIN: 3,                    // computer players that always stay, so newcomers have someone to cut
     NAMES: ['Dhokla', 'Fafda', 'Jalebi', 'Khaman', 'Undhiyu', 'Chikki', 'Thepla', 'Khandvi'],
     INPUT_SCALE: 0.7,
-    TUG_CHANCE: 0.25,          // tugs per second while fighting
-    RETARGET: [1.5, 4],        // s between new wander targets
+    SPEED: 0.65,               // bot top speed relative to humans (admin slider)
+    GAIN: 2.0,                 // how sharply bots steer toward their target (lower = lazier arcs)
+    TUG_CHANCE: 0.15,          // tugs per second while fighting
+    RETARGET: [3, 7],          // s between new wander targets
     HUNT_CHANCE: 0.45,         // chance a new target is someone's string
   },
 
