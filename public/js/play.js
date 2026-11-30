@@ -135,6 +135,11 @@ function big(gu, en, sub) {
   el.children[2].textContent = sub;
   el.children[2].style.display = sub ? '' : 'none';
   replay(el);
+  // the overlay carries the message; keep the status line from showing through it
+  const st = $('status');
+  st.style.opacity = '0';
+  clearTimeout(big.timer);
+  big.timer = setTimeout(() => { st.style.opacity = ''; }, 1500);
 }
 
 function fmt(s) {
@@ -168,7 +173,8 @@ const SKY = {
 let skyFront = 'skyA';
 function setAct(key, label) {
   if (!SKY[key]) key = 'LOBBY';
-  $('actname').textContent = label || (key === 'PENCH' ? 'PENCH KHULLA' : key === 'SUDDEN' ? 'SUDDEN DEATH' : key);
+  const LABEL = { PENCH: 'PENCH KHULLA', SUDDEN: 'SUDDEN DEATH', COUNTDOWN: 'GET READY', PODIUM: 'ROUND OVER' };
+  $('actname').textContent = label || LABEL[key] || key;
   if (key === S.act && $(skyFront).style.background) return;
   S.act = key;
   const [a0, a1, mood] = SKY[key];
@@ -246,16 +252,19 @@ function respawnRing(wait) {
 }
 
 function startFight(m) {
-  S.fight = { with: m.with, hue: m.hue, m: 0, raja: !!m.raja };
+  S.fight = { with: m.with, hue: m.hue, m: 0, raja: !!m.raja, last: performance.now() };
   const col = m.raja ? '#ffcf3a' : `hsl(${m.hue} 95% 58%)`;
   root.style.setProperty('--opp', col);
   $('edge').classList.add('on');
   $('tugwrap').classList.add('fight');
   setMeter(0);
   audio.penchStart();
-  if (m.raja) {
+  if (m.mine) {
+    buzz('short');
+    status("They're on your string — TUG or ROAR!");
+  } else if (m.raja) {
     buzz('heavy');
-    status(`You're on the RAJA's string — TUG together!`);
+    status("You're on the RAJA's string — TUG together!");
   } else {
     buzz('short');
     status(`PENCH with ${m.with} — TUG!`);
@@ -421,7 +430,7 @@ function askBrowser() {
     S.tilt = performance.now() - asked < 350 ? 'blocked' : 'denied';
     useTouchOnly();
     status(S.tilt === 'blocked'
-      ? 'Tilt is blocked by the browser. Reload this page, then tap Allow.'
+      ? 'Tilt is blocked by the browser — using touch. Reload the page to be asked again.'
       : 'No tilt — using touch. Tap "Enable tilt" to try again.');
   });
 }
@@ -570,7 +579,13 @@ const on = {
     if (!S.amRaja) setCrown(S.sher ? 'sher' : null);
   },
   pench(m) { startFight(m); },
-  pm(m) { if (S.fight) setMeter(m.m); },
+  pm(m) {
+    // a Raja gets no `pench` when the gang latches on — the meter itself starts the fight
+    if (!S.fight && m.raja && S.amRaja) startFight({ with: 'the gang', hue: 0, raja: 1, mine: 1 });
+    if (!S.fight) return;
+    S.fight.last = performance.now();
+    setMeter(m.m);
+  },
   pe() { endFight(); },
   got(m) {
     endFight();
@@ -666,7 +681,7 @@ const on = {
   raja(m) {
     const panel = $('rajaPanel');
     if (!m.name) {
-      panel.hidden = true;
+      if (!panel.hidden) { panel.hidden = true; layout(); }
       if (S.amRaja) endRaja();
       return;
     }
@@ -686,7 +701,7 @@ const on = {
       $('rajaName').textContent = `👑 ${m.name}`;
       $('rajaMsg').textContent = m.on ? "You're on his string — TUG!" : m.n ? `${m.n} on the Raja — JOIN!` : `Cross his string — he's ${m.dir || 'near'}`;
     }
-    if (panel.hidden) { panel.hidden = false; requestAnimationFrame(layout); }
+    if (panel.hidden) { panel.hidden = false; layout(); }
   },
   youRaja(m) {
     becomeRaja(true);
@@ -715,7 +730,7 @@ const on = {
     endFight();
     $('out').classList.remove('on');
     $('fname').textContent = $('me').textContent;
-    $('frank').innerHTML = `#${Number(m.rank) || 0}<small>OF ${Number(m.n) || 0} KITES</small>`;
+    $('frank').innerHTML = `#${Number(m.rank) || 0}<small>OF ${Number(m.n) || 0} KITE${m.n === 1 ? '' : 'S'}</small>`;
     $('fscore').textContent = m.score;
     $('fcuts').textContent = m.cuts ?? 0;
     $('fgrade').textContent = CFG.grades[m.grade] || 'Cotton';
@@ -723,6 +738,7 @@ const on = {
     const badge = $('fbadge');
     badge.hidden = !m.raja && m.rank > 3;
     badge.textContent = m.raja === 2 ? '👑 Cut the Raja ✔' : m.raja === 1 ? '👑 Hit the Raja ✔' : m.rank === 1 ? '🏆 Champion of the sky' : '🏅 On the podium';
+    fitFinal();
     $('final').classList.add('on');
     buzz(m.rank <= 3 ? 'double' : 'short');
     if (m.rank <= 3) fx.burst(fx.w / 2, fx.h * 0.3, S.confetti, 120, 1.3);
@@ -759,6 +775,15 @@ const on = {
 };
 
 $('again').addEventListener('click', () => $('final').classList.remove('on'));
+
+/** Keep the whole result card on screen on short phones (it must screenshot in one piece). */
+function fitFinal() {
+  const card = $('fcard');
+  card.style.zoom = '';
+  const room = window.innerHeight - $('again').offsetHeight - 64;
+  const h = card.offsetHeight;
+  if (h > room && room > 100) card.style.zoom = String(Math.max(0.6, room / h));
+}
 
 // ───────────────────────── sensors ─────────────────────────
 
@@ -835,7 +860,7 @@ $('useTouch').addEventListener('click', () => {
   if (!S.useTouch) {
     useTouchOnly();                          // tilt → touch
   } else if (S.tilt === 'blocked') {
-    openPermSheet('Your browser is blocking motion access. Reload this page and tap Allow when it asks.');
+    openPermSheet('Your browser is blocking motion access. Reload this page and tap Allow when it asks (on Android, also check Site settings → Motion sensors).');
   } else if (S.tilt === 'none') {
     status('This device has no tilt sensor here (it needs HTTPS and a phone).');
   } else {
@@ -898,17 +923,22 @@ function setTouch(onOff) {
 
 // ───────────────────────── the cockpit loop ─────────────────────────
 
-const G = { w: 1, h: 1, sx: 0, sy: 0, sw: 1, sh: 1, bx: 0, by: 0, ks: 150 };
+const G = { w: 1, h: 1, sw: 1, sh: 1, bx: 0, by: 0, ks: 150 };
 function layout() {
   const game = $('game').getBoundingClientRect();
   const st = $('stage').getBoundingClientRect();
   if (!game.width || !st.height) return;
   G.w = game.width; G.h = game.height;
-  G.sw = st.width; G.sh = st.height;
-  // the kite's rest point (matches #kitewrap: left 50%, top 46% of the stage)
+  // the Raja panel takes the top of the stage; the kite (crown above, tail below) gets the rest
+  const top = $('rajaPanel').hidden ? 0 : 62;
+  const avail = Math.max(80, st.height - top);
+  G.sw = st.width; G.sh = avail;
+  G.ks = Math.round(Math.min(avail * 0.4, st.width * 0.42, 190));
+  const restY = top + avail * 0.5 - G.ks * 0.12;
+  $('kitewrap').style.top = `${restY.toFixed(1)}px`;
+  $('respawn').style.top = `${restY.toFixed(1)}px`;
   G.bx = st.left - game.left + st.width / 2;
-  G.by = st.top - game.top + st.height * 0.46;
-  G.ks = Math.round(Math.min(st.height * 0.44, st.width * 0.42, 190));
+  G.by = st.top - game.top + restY;
   root.style.setProperty('--ks', `${G.ks}px`);
   if (fx.w !== G.w || fx.h !== G.h) fx.resize(G.w, G.h);
 }
@@ -933,9 +963,11 @@ function frame(now) {
   if (S.stringFlash > 0) S.stringFlash = Math.max(0, S.stringFlash - dt * 1.3);
   if (S.state !== 'fly' && S.limp < 1) S.limp = Math.min(1, S.limp + dt * 1.6);
 
+  // the meter arrives 5×/s while a fight lasts; silence means it is over
+  if (S.fight && now - S.fight.last > 1100) endFight();
   const fighting = !!S.fight;
   const kx = G.bx + S.dx * G.sw * 0.25;
-  const ky = G.by - S.dy * G.sh * 0.2 + Math.sin(time * 1.7) * 4 - S.tugPulse * 14;
+  const ky = G.by - S.dy * G.sh * 0.17 + Math.sin(time * 1.7) * 4 - S.tugPulse * 14;
   const rot = S.dx * 0.44 + Math.sin(time * 2.3) * 0.045 + (fighting ? Math.sin(time * 46) * 0.035 : 0);
   S.kx = kx; S.ky = ky;
   const sc = 1 + S.tugPulse * 0.12;

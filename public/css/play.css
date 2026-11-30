@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; border: 0; margin: 0; touch-action: none
 #join { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;
   padding: calc(var(--st) + 16px) 20px calc(var(--sb) + 22px);
   background: linear-gradient(180deg, #3b5bd9 0%, #e984a8 58%, #ffd27a 100%); }
-#jkite { position: absolute; left: 50%; top: 6%; width: min(52vw, 30vh); margin-left: calc(min(52vw, 30vh) / -2);
+#jkite { position: absolute; left: 50%; top: 5%; width: min(46vw, 24vh); margin-left: calc(min(46vw, 24vh) / -2);
   transform-origin: 50% 45%; animation: sway 3.6s ease-in-out infinite alternate; will-change: transform; }
 #jkite svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 10px 14px rgba(20,10,60,.35)); }
 #jkite.launch { animation: launch .7s cubic-bezier(.5,0,.9,.4) forwards; }
@@ -66,6 +66,8 @@ button { font: inherit; color: inherit; border: 0; margin: 0; touch-action: none
 #game .cloud { transition: opacity 1.2s; }
 #game.night .cloud { opacity: .12; }
 #game.storm .cloud { fill: #6d6591; opacity: .7; }
+#lanterns { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s; }
+#game.night #lanterns { opacity: 1; }
 .lantern { position: absolute; bottom: -8vh; width: 14px; height: 18px; border-radius: 4px 4px 6px 6px; opacity: 0;
   background: radial-gradient(circle at 50% 60%, #fff3c4, #ffb347 55%, #ff7a1a); box-shadow: 0 0 14px 5px rgba(255,170,70,.5);
   will-change: transform; animation: rise 15s linear infinite; animation-play-state: paused; }
@@ -91,7 +93,7 @@ button { font: inherit; color: inherit; border: 0; margin: 0; touch-action: none
 @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.5) rotate(-6deg); } 100% { transform: scale(1); } }
 #rank { font-size: 17px; margin-top: 4px; text-shadow: 0 2px 5px rgba(8,6,30,.5); }
 #gradebox { width: 46%; max-width: 200px; background: rgba(8,6,30,.42); border-radius: 16px; padding: 9px 11px 10px; text-align: left; }
-#gname { font-size: 13px; letter-spacing: .1em; }
+#gname { font-size: 13px; letter-spacing: .08em; white-space: nowrap; }
 #gname.g2 { color: #a9f6ff; } #gname.g3 { color: var(--gold); }
 #gbar { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.22); overflow: hidden; margin: 6px 0 5px; }
 #gfill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: #fff; border-radius: 6px;
@@ -136,7 +138,7 @@ button { font: inherit; color: inherit; border: 0; margin: 0; touch-action: none
 #respawn .track { stroke: rgba(8,6,30,.35); }
 #respawnArc { stroke: #fff; stroke-dasharray: 327; stroke-dashoffset: 0; }
 
-#rajaPanel { position: absolute; left: 0; right: 0; top: 4px; z-index: 4; display: flex; align-items: center; gap: 10px;
+#rajaPanel { position: absolute; left: 0; right: 0; top: 2px; z-index: 4; min-height: 54px; display: flex; align-items: center; gap: 10px;
   background: linear-gradient(180deg, #ffe37a, #ffb800); color: #2a1500; border-radius: 18px; padding: 8px 12px;
   box-shadow: 0 5px 0 rgba(8,6,30,.25); animation: popin .35s cubic-bezier(.2,1.6,.4,1); }
 #rajaPanel .rname { flex: 1; min-width: 0; font-size: 15px; line-height: 1.15; overflow: hidden; }
@@ -280,6 +282,11 @@ button { font: inherit; color: inherit; border: 0; margin: 0; touch-action: none
   background: var(--ink); font-size: 22px; text-align: center; z-index: 30; }
 #rotate b { font-size: 60px; }
 @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
+@media (max-width: 380px) { #gname { font-size: 11.5px; letter-spacing: .04em; } #gradebox { padding: 8px 9px 9px; } }
+@media (max-height: 700px) {
+  #frank { font-size: 68px; } #fkite { width: 62px; } #fname { font-size: 22px; } .fgrid b { font-size: 21px; }
+  .fgrid div { padding: 7px 6px 6px; } #fcard { padding: 14px 16px 12px; }
+}
 @media (max-height: 620px) {
   #score { font-size: 64px; } #controls { height: min(38vw, 140px); } #status { min-height: 38px; font-size: 15px; }
 }
