@@ -61,6 +61,7 @@ export class Particles {
   }
 
   update(dt, windX = 0) {
+    if (!(dt > 0)) return;
     let n = this.n;
     for (let i = 0; i < n; i++) {
       const life = this.life[i] - dt;
@@ -131,7 +132,7 @@ export class Particles {
     for (let i = 0; i < n; i++) {
       const t = this.type[i];
       if (t === P_PAPER) continue;
-      const k = this.life[i] / this.span[i];
+      const k = Math.min(1, this.life[i] / this.span[i]);
       const x = this.x[i];
       const y = this.y[i];
       if (t === P_SPARK || t === P_STAR) {

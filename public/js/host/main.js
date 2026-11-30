@@ -233,11 +233,22 @@ function tunePerf(dt) {
   }
 }
 
+let frameErrors = 0;
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
-  fps += (1 / Math.max(dt, 1e-4) - fps) * 0.05;
+  requestAnimationFrame(frame);   // re-arm first: one bad frame must never freeze the show
+  // rAF timestamps can lag behind the hidden-tab ticker's clock: never step backwards
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+  if (now > last) last = now;
+  if (dt > 0) fps += (1 / dt - fps) * 0.05;
 
+  try {
+    drawFrame(dt, now);
+  } catch (err) {
+    if (frameErrors++ < 5) console.error('frame failed', err);
+  }
+}
+
+function drawFrame(dt, now) {
   step(dt, now);
   const view = director.update(dt);
 
@@ -264,7 +275,6 @@ function frame(now) {
       `raja ${game.raja ? `${game.raja.k.name} ${game.raja.k.hp}/${game.raja.k.hpMax} m ${game.raja.m.toFixed(2)} ×${game.raja.attackers.length}` : '-'}`,
     ].join('\n');
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
